@@ -1,0 +1,45 @@
+# OpenXVA Architecture
+
+## Objective
+
+OpenXVA is designed as a modular framework for
+derivatives pricing and XVA research.
+
+## Main Components
+
+The planned components are:
+
+- Market: market data, curves and market states.
+- Models: deterministic and stochastic financial models.
+- Products: financial instruments and cash flows.
+- Pricing: valuation methods and algorithms.
+- Portfolio: collections of financial instruments.
+- Risk: exposure and XVA calculations.
+- Collateral: CSA, margin and netting agreements.
+- Network: dealers, CCPs and financial connections.
+
+These are conceptual components, not yet implemented modules.
+
+## Design Principles
+
+Financial products should be independent of the numerical
+algorithms used to value them whenever practical.
+
+Models should expose reusable mathematical functionality.
+
+Portfolio-level calculations should reuse individual product
+valuation methods.
+
+JAX should be the primary numerical backend.
+
+## Current Scope
+
+Initial development focuses on:
+
+1. Discount curves.
+2. Deterministic cash-flow pricing.
+3. Interest-rate swaps.
+4. Stochastic interest-rate models.
+5. Portfolio exposure simulation.
+
+Additional components will be introduced incrementally.
