@@ -45,9 +45,14 @@ OpenXVA does not configure JAX precision when imported. Users who require
 
 ## Discount Curve Inputs
 
-Discount-curve maturities are finite, non-negative year fractions. The
-low-level numerical functions do not validate these inputs; validation will be
-introduced at higher-level interfaces when they are added.
+Discount-curve maturities are finite, non-negative year fractions. Initial
+curves return $P(0,T)$; a scenario curve bound to time $t$ returns $P(t,T)$.
+Host-side curve constructors validate concrete inputs, while transformed
+numerical kernels require callers to respect the documented domain.
+
+For rates products, valuation occurs after events at $t$: payments at or before
+$t$ are excluded, and fixings at or before $t$ are known. Values include full
+remaining coupons without subtracting accrued interest.
 
 ## Deterministic Cash-Flow Valuation
 
