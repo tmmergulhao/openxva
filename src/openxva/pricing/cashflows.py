@@ -17,7 +17,7 @@ def present_value(cash_flows: ArrayLike, discount_factors: ArrayLike) -> Array:
         cash_flows: Currency amounts under the portfolio holder's sign
             convention. Positive amounts are receivables and negative amounts
             are liabilities.
-        discount_factors: Dimensionless discount factors ``P(0, T_i)`` for
+        discount_factors: Dimensionless discount factors ``P(t, T_i)`` for
             the corresponding cash flows.
 
     Returns:

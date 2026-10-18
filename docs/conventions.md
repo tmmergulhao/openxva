@@ -51,16 +51,38 @@ introduced at higher-level interfaces when they are added.
 
 ## Deterministic Cash-Flow Valuation
 
-Deterministic cash-flow present value is calculated as
+Deterministic cash-flow present value at valuation time $t$ is calculated as
 
 $$
-PV = \sum_i CF_i P(0, T_i).
+PV(t) = \sum_i CF_i P(t, T_i).
 $$
 
 Cash flows are currency amounts and use the valuation sign convention above.
-Discount factors are dimensionless supplied values of $P(0, T_i)$. The final
+Discount factors are dimensionless supplied values of $P(t, T_i)$. The final
 array axis represents corresponding cash flows and discount factors; all
 preceding axes are generic batch dimensions and use JAX broadcasting rules.
+
+## Deterministic Bond Valuation
+
+Zero-coupon bonds are valued as
+
+$$
+V_{\mathrm{ZCB}}(t) = N P(t, T).
+$$
+
+Fixed-coupon bonds are valued as
+
+$$
+V_{\mathrm{bond}}(t) = \sum_{i=1}^{n} C_i P(t, T_i) + N P(t, T_n).
+$$
+
+Coupon inputs are currency amounts, not coupon rates, and the notional is
+repaid at the final coupon date. The final array axis represents payment dates
+and must have the same length for coupon amounts and discount factors; leading
+batch dimensions follow JAX broadcasting rules. Bond pricing primitives take
+supplied discount factors and therefore do not infer or constrain the
+valuation time. Current curve primitives supply $P(0, T)$ factors, while
+future models may supply $P(t, T)$ directly.
 
 ## Future Conventions
 
