@@ -39,6 +39,16 @@ The measure must be documented for each stochastic model.
 64-bit floating-point arithmetic is preferred for
 numerical validation.
 
+OpenXVA does not configure JAX precision when imported. Users who require
+64-bit arithmetic should configure JAX themselves, for example by setting
+`JAX_ENABLE_X64=1` before starting Python.
+
+## Discount Curve Inputs
+
+Discount-curve maturities are finite, non-negative year fractions. The
+low-level numerical functions do not validate these inputs; validation will be
+introduced at higher-level interfaces when they are added.
+
 ## Future Conventions
 
 Collateral sign conventions, cash-flow schedules,
