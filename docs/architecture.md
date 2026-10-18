@@ -18,7 +18,9 @@ The planned components are:
 - Collateral: CSA, margin and netting agreements.
 - Network: dealers, CCPs and financial connections.
 
-These are conceptual components, not yet implemented modules.
+The market, models, products, pricing and simulation components now contain a
+first integrated single-curve rates workflow. Portfolio, risk, collateral and
+network components remain planned.
 
 ## Design Principles
 
@@ -43,3 +45,8 @@ Initial development focuses on:
 5. Portfolio exposure simulation.
 
 Additional components will be introduced incrementally.
+
+The integrated dependency direction is:
+
+`products -> pricing <- market <- models`, with `simulation` supplying time
+grids and factor paths. Product definitions do not import stochastic models.
