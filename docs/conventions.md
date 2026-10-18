@@ -14,9 +14,9 @@ Rates are represented as decimal values.
 For example, 3% is represented as 0.03.
 
 The initial discount curve uses continuous compounding:
-
-P(0,T) = exp(-rT).
-
+$$
+P(0,T) = \exp(-rT).
+$$
 ## Valuation
 
 Positive present values represent assets or receivables
@@ -48,6 +48,19 @@ OpenXVA does not configure JAX precision when imported. Users who require
 Discount-curve maturities are finite, non-negative year fractions. The
 low-level numerical functions do not validate these inputs; validation will be
 introduced at higher-level interfaces when they are added.
+
+## Deterministic Cash-Flow Valuation
+
+Deterministic cash-flow present value is calculated as
+
+$$
+PV = \sum_i CF_i P(0, T_i).
+$$
+
+Cash flows are currency amounts and use the valuation sign convention above.
+Discount factors are dimensionless supplied values of $P(0, T_i)$. The final
+array axis represents corresponding cash flows and discount factors; all
+preceding axes are generic batch dimensions and use JAX broadcasting rules.
 
 ## Future Conventions
 

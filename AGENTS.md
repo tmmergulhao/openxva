@@ -48,7 +48,7 @@ For stochastic algorithms:
 - Check convergence and numerical stability.
 - Use statistically justified tolerances.
 
-Document financial conventions, units and assumptions.
+Document financial conventions, units and assumptions. When writing any equations in the .md files, use the $.$ for inline and $$.$$ for main equations.
 
 ## Working with Codex
 
