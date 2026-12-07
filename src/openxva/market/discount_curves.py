@@ -127,8 +127,6 @@ class PillarCurve:
             right_time - left_time
         )
         return jnp.exp(log_discount)
-
-
 @jax.tree_util.register_pytree_node_class
 @dataclass(frozen=True)
 class CallableCurve:
