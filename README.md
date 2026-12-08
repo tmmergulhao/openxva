@@ -29,7 +29,10 @@ Explore the executed notebooks:
 
 - [G2++ rates workflow](output/jupyter-notebook/g2pp-rates-workflow.ipynb)
 - [Netted exposure, EPE and sensitivities](output/jupyter-notebook/netting-set-exposure.ipynb)
-- [CVA and rates sensitivities using AAD](output/jupyter-notebook/cva-rates-sensitivities.ipynb)
+- [Unilateral CVA, rates risk and credit spread sensitivities using AAD](output/jupyter-notebook/cva-rates-sensitivities.ipynb)
+
+The [worked netting example](docs/credit-and-cva.md#coupon-payments-and-default-loss)
+shows how coupon payments and closeout affect the loss on default.
 
 Run the [two-counterparty CVA example](examples/unilateral_cva.py) with
 `JAX_ENABLE_X64=1 uv run python examples/unilateral_cva.py`.
