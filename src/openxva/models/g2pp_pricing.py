@@ -8,6 +8,7 @@ from jax import Array
 from jax.typing import ArrayLike
 
 from openxva.models.g2pp import G2ppModel, _b, _factor_mean, _integrated_variance
+from openxva.simulation.results import SimulationResult
 
 
 class DiscountCurve(Protocol):
@@ -86,3 +87,21 @@ def g2pp_short_rate(
     return (
         jnp.sum(factors - _factor_mean(model, t)) + forward + 0.5 * variance_derivative
     )
+
+
+def g2pp_path_discounts(
+    model: G2ppModel, initial_curve: DiscountCurve, paths: SimulationResult
+) -> Array:
+    """Money-market discounts (paths, times) from zero on a simulation grid.
+
+    Integrate the deterministic shift exactly and trapezoidally integrate the
+    centered stochastic factors along each path.
+    """
+    times = paths.times
+    means = jax.vmap(lambda t: _factor_mean(model, t))(times)
+    centered = (paths.factors - means).sum(axis=-1)
+    increments = (centered[:, 1:] + centered[:, :-1]) * jnp.diff(times) / 2
+    integral = jnp.cumsum(increments, axis=1)
+    variance = jax.vmap(lambda t: _integrated_variance(model, t))(times[1:])
+    discounts = initial_curve.discount(times[1:]) * jnp.exp(-integral - variance / 2)
+    return jnp.concatenate((jnp.ones_like(centered[:, :1]), discounts), axis=1)

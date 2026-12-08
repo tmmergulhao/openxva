@@ -49,3 +49,45 @@ not differentiation targets.
 
 See `output/jupyter-notebook/g2pp-rates-workflow.ipynb` for the complete
 JSON-driven example.
+
+## Uncollateralized exposure
+
+Group trades in the same currency by netting agreement. For example, given an
+existing payer swap and a receiver swap, value both on the same G2++ paths:
+
+```python
+from openxva.portfolio import NettingSet
+from openxva.risk import ExposureProfile
+
+group = NettingSet((payer_swap, receiver_swap))
+profile = ExposureProfile.simulate(
+    group, model, initial_curve, valuation_times, n_paths=1024, key=key
+)
+```
+
+If the swaps have identical terms and opposite directions, their values cancel
+on each path. Their net exposure is then zero even on dates when one swap has
+positive standalone exposure. Calculate each agreement separately.
+
+For net value $V_i(t)$ on path $i$, the two reported profiles are
+$$
+EE(t)=N^{-1}\sum_i\max(V_i(t),0),\qquad
+ENE(t)=N^{-1}\sum_i\max(-V_i(t),0).
+$$
+Both are undiscounted currency amounts after events at each date. Simulation
+uses equally weighted risk-neutral paths. For existing signed net values of
+shape (paths, dates), use
+`ExposureProfile.from_mtm_paths(valuation_times, net_mtm)`; its statistics
+inherit the measure of the input paths.
+
+For a profile starting at zero, `profile.running_epe()` returns the time
+average through each horizon, using the actual interval widths and linear
+interpolation of EE. Its first entry is the initial EE. For $T>0$,
+
+$$
+\mathrm{EPE}(T)=\frac{1}{T}\int_0^T \mathrm{EE}(t)\,dt.
+$$
+
+The [exposure notebook](../output/jupyter-notebook/netting-set-exposure.ipynb)
+shows the first-year and lifetime averages. For default-weighted discounted
+losses see [counterparty credit and CVA](credit-and-cva.md).

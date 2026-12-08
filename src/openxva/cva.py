@@ -1,0 +1,119 @@
+"""Midpoint quadrature for unilateral uncollateralized CVA under independent default."""
+
+from collections.abc import Sequence
+from typing import NamedTuple
+
+import jax.numpy as jnp
+import numpy as np
+from jax import Array
+from jax.typing import ArrayLike
+
+from openxva.credit import Counterparty
+from openxva.market import DiscountCurve
+from openxva.models import G2ppModel, g2pp_path_discounts, simulate
+from openxva.products import InterestRateSwap, ZeroCouponBond
+from openxva.risk import netting_set_mtm_paths
+from openxva.simulation import build_simulation_grid
+
+
+class CvaResult(NamedTuple):
+    """Shared interval boundaries and USD (or input currency) losses by identifier.
+
+    Each contribution matrix has one row per legal set in input order and one
+    column per default interval. Totals are positive valuation adjustments.
+    """
+
+    interval_times: Array
+    contributions: dict[str, Array]
+
+    @property
+    def totals(self) -> dict[str, Array]:
+        return {key: values.sum() for key, values in self.contributions.items()}
+
+
+def unilateral_cva(
+    counterparties: Sequence[Counterparty],
+    model: G2ppModel,
+    initial_curve: DiscountCurve,
+    integration_dates: ArrayLike,
+    *,
+    n_paths: int,
+    key: Array,
+    max_simulation_step: float,
+) -> CvaResult:
+    """Simulate shared domestic risk-neutral factors and discount each set pathwise.
+
+    Dates in years refine the default quadrature. Product events and available
+    credit pillars are included through final maturity. For a custom curve,
+    include any discontinuities of its hazard in integration_dates. The
+    maximum factor step controls money-market discount integration.
+    """
+    parties = tuple(counterparties)
+    if not parties or len({p.identifier for p in parties}) != len(parties):
+        raise ValueError("supply counterparties with distinct identifiers")
+    dates = np.asarray(integration_dates)
+    if (
+        dates.ndim != 1
+        or not dates.size
+        or dates[0] != 0
+        or not np.isfinite(dates).all()
+        or (np.diff(dates) <= 0).any()
+    ):
+        raise ValueError("integration dates must increase strictly from zero")
+    if not np.isfinite(max_simulation_step) or max_simulation_step <= 0:
+        raise ValueError("max_simulation_step must be finite and positive")
+
+    events = {0.0}
+    resets = []
+    swap_counts = []
+    for party in parties:
+        for group in party.netting_sets:
+            count = 0
+            for trade in group.trades:
+                if isinstance(trade, ZeroCouponBond):
+                    events.add(float(trade.maturity))
+                    continue
+                events.update(trade.fixed_leg.schedule.payment_times.tolist())
+                if isinstance(trade, InterestRateSwap):
+                    events.update(trade.floating_leg.schedule.payment_times.tolist())
+                    fixing_times = trade.floating_leg.fixing_times
+                    events.update(fixing_times.tolist())
+                    resets.append(fixing_times)
+                    count += 1
+            swap_counts.append(count)
+    horizon = max(events)
+    events.update(t for t in dates if t <= horizon)
+    for party in parties:
+        pillars = getattr(party.credit_curve, "pillar_times", ())
+        events.update(float(t) for t in pillars if t <= horizon)
+    edges = np.array(sorted(events))
+    if horizon == 0:
+        return CvaResult(
+            jnp.asarray(edges),
+            {p.identifier: jnp.zeros((len(p.netting_sets), 0)) for p in parties},
+        )
+
+    mids = edges[:-1] + np.diff(edges) / 2
+    fine = np.linspace(0.0, horizon, int(np.ceil(horizon / max_simulation_step)) + 1)
+    grid = build_simulation_grid(mids, resets, extra_times=np.union1d(fine, edges))
+    paths = simulate(model, grid.times, n_paths, key)
+    discounts = g2pp_path_discounts(model, initial_curve, paths)[
+        :, grid.valuation_indices
+    ]
+    edges = jnp.asarray(edges)
+    contributions = {}
+    offset = 0
+    counts = iter(swap_counts)
+    for party in parties:
+        weights = (1 - party.recovery_rate) * party.credit_curve.default_probability(
+            edges[:-1], edges[1:]
+        )
+        rows = []
+        for group in party.netting_sets:
+            end = offset + next(counts)
+            local_grid = grid._replace(fixing_indices=grid.fixing_indices[offset:end])
+            net = netting_set_mtm_paths(group, model, initial_curve, paths, local_grid)
+            offset = end
+            rows.append(weights * (discounts * jnp.maximum(net, 0.0)).mean(axis=0))
+        contributions[party.identifier] = jnp.stack(rows)
+    return CvaResult(edges, contributions)

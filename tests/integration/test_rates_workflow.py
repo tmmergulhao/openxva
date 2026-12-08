@@ -224,3 +224,95 @@ def test_scenario_curve_prices_one_state_with_jit(
         )
     )(jnp.array([0.01, -0.005]))
     assert bool(jnp.isfinite(price))
+
+
+def test_netting_boundaries_and_replay(model, curve, swap):
+    from openxva.portfolio import NettingSet
+    from openxva.risk import ExposureProfile
+
+    reverse = InterestRateSwap(
+        replace(swap.fixed_leg, direction=1), replace(swap.floating_leg, direction=-1)
+    )
+
+    def profile(*trades):
+        return ExposureProfile.simulate(
+            NettingSet(trades),
+            model,
+            curve,
+            [0.0, 0.5, 1.5],
+            n_paths=8,
+            key=jax.random.key(1),
+        )
+
+    single = profile(swap)
+    np.testing.assert_array_equal(single, profile(swap))
+    assert single.expected_exposure[1] + single.expected_negative_exposure[1] > 0
+    np.testing.assert_allclose(
+        profile(reverse).expected_exposure, single.expected_negative_exposure
+    )
+    np.testing.assert_allclose(profile(swap, swap)[1:], 2 * np.asarray(single[1:]))
+    offsetting = profile(swap, reverse)
+    np.testing.assert_allclose(offsetting[1:], 0, atol=1e-9)
+    np.testing.assert_allclose(offsetting.running_epe(), 0, atol=1e-9)
+
+
+def test_shared_simulation(model, curve, swap, monkeypatch):
+    from unittest.mock import Mock
+
+    from openxva import risk
+    from openxva.portfolio import NettingSet
+
+    schedule = Schedule([0.25], [1.0], [1.0], [0.75])
+    second = InterestRateSwap(
+        replace(swap.fixed_leg, schedule=schedule),
+        replace(
+            swap.floating_leg, schedule=schedule, fixing_times=schedule.accrual_starts
+        ),
+    )
+    bond = ZeroCouponBond(100.0, 1.0)
+    dates = [0.0, 0.25, 0.5, 1.0, 1.5]
+    grid = build_simulation_grid(
+        dates, [swap.floating_leg.fixing_times, second.floating_leg.fixing_times]
+    )
+    key = jax.random.key(7)
+    paths = simulate(model, grid.times, 4, key)
+    args = model, curve, paths, grid
+    net = (
+        swap_mtm_paths(swap, *args, grid.fixing_indices[0])
+        + bond_mtm_paths(bond, *args)
+        + swap_mtm_paths(second, *args, grid.fixing_indices[1])
+    )
+    spy = Mock(wraps=simulate)
+    monkeypatch.setattr(risk, "simulate_factors", spy)
+    profile = risk.ExposureProfile.simulate(
+        NettingSet((swap, bond, second)), model, curve, dates, n_paths=4, key=key
+    )
+    spy.assert_called_once()
+    np.testing.assert_array_equal(profile.valuation_times, dates)
+    np.testing.assert_allclose(
+        profile.expected_exposure, np.maximum(net, 0).mean(axis=0)
+    )
+    np.testing.assert_allclose(
+        profile.expected_negative_exposure, np.maximum(-net, 0).mean(axis=0)
+    )
+    assert profile.expected_exposure[-1] == profile.expected_negative_exposure[-1] == 0
+
+
+def test_deterministic_bond_exposure(model, curve):
+    from openxva.portfolio import NettingSet
+    from openxva.risk import ExposureProfile
+
+    dates = jnp.array([0.0, 0.5, 1.0, 1.5])
+    profile = ExposureProfile.simulate(
+        NettingSet((ZeroCouponBond(100.0, 1.0),)),
+        replace(model, sigma1=0.0, sigma2=0.0),
+        curve,
+        dates,
+        n_paths=3,
+        key=jax.random.key(0),
+    )
+    expected = jnp.where(
+        dates < 1.0, 100.0 * curve.discount(1.0) / curve.discount(dates), 0.0
+    )
+    np.testing.assert_allclose(profile.expected_exposure, expected, rtol=1e-13)
+    np.testing.assert_array_equal(profile.expected_negative_exposure, 0.0)

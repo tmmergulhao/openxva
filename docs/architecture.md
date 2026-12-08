@@ -19,8 +19,11 @@ The planned components are:
 - Network: dealers, CCPs and financial connections.
 
 The market, models, products, pricing and simulation components now contain a
-first integrated single-curve rates workflow. Portfolio, risk, collateral and
-network components remain planned.
+single-curve rates workflow. The portfolio and risk components build on it
+to simulate uncollateralized exposure for one netting set. See the
+[exposure example](rates-workflow.md#uncollateralized-exposure). The credit and CVA modules price
+[independent counterparty default](credit-and-cva.md) using those same trades
+and shared market paths. Collateral and financial networks remain planned.
 
 ## Design Principles
 
