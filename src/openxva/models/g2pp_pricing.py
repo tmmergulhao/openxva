@@ -97,11 +97,20 @@ def g2pp_path_discounts(
     Integrate the deterministic shift exactly and trapezoidally integrate the
     centered stochastic factors along each path.
     """
+    return _path_discounts(model, initial_curve, paths, from_zero=True)
+
+
+def _path_discounts(model, initial_curve, paths, *, from_zero=False):
+    """Discount from the first absolute grid time on each path."""
     times = paths.times
     means = jax.vmap(lambda t: _factor_mean(model, t))(times)
     centered = (paths.factors - means).sum(axis=-1)
     increments = (centered[:, 1:] + centered[:, :-1]) * jnp.diff(times) / 2
     integral = jnp.cumsum(increments, axis=1)
     variance = jax.vmap(lambda t: _integrated_variance(model, t))(times[1:])
-    discounts = initial_curve.discount(times[1:]) * jnp.exp(-integral - variance / 2)
+    curve_discounts = initial_curve.discount(times[1:])
+    if not from_zero:
+        curve_discounts = curve_discounts / initial_curve.discount(times[0])
+        variance = variance - _integrated_variance(model, times[0])
+    discounts = curve_discounts * jnp.exp(-integral - variance / 2)
     return jnp.concatenate((jnp.ones_like(centered[:, :1]), discounts), axis=1)

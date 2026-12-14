@@ -61,11 +61,11 @@ def simulate(
     times = _time_array(times)
     if not isinstance(times, jax.core.Tracer):
         times = validate_simulation_times(times)
-    return _simulate(model, times, n_paths, key)
+    return _simulate(model, times, n_paths, key, jnp.stack((model.g10, model.g20)))
 
 
 def _simulate(
-    model: G2ppModel, times: Array, n_paths: int, key: Array
+    model: G2ppModel, times: Array, n_paths: int, key: Array, initial_state: Array
 ) -> SimulationResult:
     """Pure numerical kernel; grid values have been validated on the host."""
     dtype = jnp.result_type(times, *jax.tree_util.tree_leaves(model))
@@ -73,7 +73,7 @@ def _simulate(
     alpha = jnp.stack((model.alpha1, model.alpha2))
     theta = jnp.stack((model.theta1, model.theta2))
     sigma = jnp.stack((model.sigma1, model.sigma2))
-    initial = jnp.broadcast_to(jnp.stack((model.g10, model.g20)), (n_paths, 2))
+    initial = jnp.broadcast_to(initial_state, (n_paths, 2))
     initial = initial.astype(dtype)
 
     def step(carry: tuple[Array, Array], dt: Array):

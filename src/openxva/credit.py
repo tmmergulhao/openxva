@@ -1,7 +1,8 @@
 """Risk-neutral survival curves and single-currency counterparties."""
 
 from dataclasses import dataclass, field
-from typing import Protocol, Self
+from datetime import date
+from typing import Literal, Protocol, Self
 
 import jax
 import jax.numpy as jnp
@@ -100,6 +101,120 @@ class PiecewiseFlatHazardCurve:
         ):
             raise ValueError("default interval must be ordered")
         return self.survival_probability(a) * -jnp.expm1(-self._hazard_integral(a, b))
+
+
+@jax.tree_util.register_pytree_node_class
+@dataclass(frozen=True)
+class CreditTerms:
+    """Built survival curve and constant fractional recovery for pricing."""
+
+    curve: CreditCurve
+    recovery: ArrayLike
+
+    def __post_init__(self) -> None:
+        r = _real(self.recovery)
+        if r.ndim or (not isinstance(r, jax.core.Tracer) and not 0 <= float(r) <= 1):
+            raise ValueError("recovery must be a scalar in [0,1]")
+        object.__setattr__(self, "recovery", r)
+
+    def tree_flatten(self) -> tuple[tuple[CreditCurve, ArrayLike], None]:
+        return (self.curve, self.recovery), None
+
+    @classmethod
+    def tree_unflatten(cls, auxiliary: None, children: tuple) -> Self:
+        # Derivative trees can contain values outside the input domain.
+        terms = object.__new__(cls)
+        object.__setattr__(terms, "curve", children[0])
+        object.__setattr__(terms, "recovery", children[1])
+        return terms
+
+
+@jax.tree_util.register_pytree_node_class
+@dataclass(frozen=True)
+class CreditData:
+    """Dated credit inputs with year-fraction pillars measured from as_of.
+
+    Values retain their supplied representation. Recovery is a constant
+    fraction. Date and input type are static metadata for JAX transformations.
+    """
+
+    as_of: date
+    pillar_times: ArrayLike
+    values: ArrayLike
+    input_type: Literal["hazard_rates", "survival_probabilities"]
+    recovery: ArrayLike
+
+    def __post_init__(self) -> None:
+        if type(self.as_of) is not date:
+            raise ValueError("as_of must be a datetime.date")
+        if self.input_type not in ("hazard_rates", "survival_probabilities"):
+            raise ValueError("unknown credit input type")
+        object.__setattr__(self, "pillar_times", _real(self.pillar_times))
+        object.__setattr__(self, "values", _real(self.values))
+        object.__setattr__(self, "recovery", _real(self.recovery))
+        # Reuse the pricing constructors' domain validation.
+        build_credit_terms(self)
+
+    @classmethod
+    def from_hazard_rates(
+        cls,
+        *,
+        as_of: date,
+        pillar_times: ArrayLike,
+        hazard_rates: ArrayLike,
+        recovery: ArrayLike,
+    ) -> Self:
+        """Supply nonnegative annual decimal intensities on each interval."""
+        return cls(as_of, pillar_times, hazard_rates, "hazard_rates", recovery)
+
+    @classmethod
+    def from_survival_probabilities(
+        cls,
+        *,
+        as_of: date,
+        pillar_times: ArrayLike,
+        probabilities: ArrayLike,
+        recovery: ArrayLike,
+    ) -> Self:
+        """Supply positive, weakly decreasing survival probabilities up to one."""
+        return cls(
+            as_of, pillar_times, probabilities, "survival_probabilities", recovery
+        )
+
+    def tree_flatten(self) -> tuple[tuple, tuple]:
+        return (self.pillar_times, self.values, self.recovery), (
+            self.as_of,
+            self.input_type,
+        )
+
+    @classmethod
+    def tree_unflatten(cls, auxiliary: tuple, children: tuple) -> Self:
+        # Gradients of valid quotes need not themselves be valid credit quotes.
+        data = object.__new__(cls)
+        for name, value in zip(
+            ("pillar_times", "values", "recovery", "as_of", "input_type"),
+            (*children, *auxiliary),
+            strict=True,
+        ):
+            object.__setattr__(data, name, value)
+        return data
+
+
+def build_credit_terms(data: CreditData) -> CreditTerms:
+    """Build a piecewise-flat hazard curve using the input snapshot's time origin.
+
+    This pure conversion keeps numerical inputs in the JAX computation graph.
+    It performs no date rolling or market-data lookup.
+    """
+    if not isinstance(data, CreditData):
+        raise TypeError("expected CreditData")
+    if data.input_type == "hazard_rates":
+        curve = PiecewiseFlatHazardCurve(data.pillar_times, data.values)
+    else:
+        curve = PiecewiseFlatHazardCurve.from_survival_probabilities(
+            data.pillar_times, data.values
+        )
+    return CreditTerms(curve, data.recovery)
 
 
 @jax.tree_util.register_dataclass

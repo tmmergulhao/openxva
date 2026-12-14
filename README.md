@@ -1,48 +1,115 @@
 # OpenXVA
 
-OpenXVA is an open-source quantitative finance research library built with
-Python 3.12 and JAX.
+[![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
+[![JAX](https://img.shields.io/badge/Numerics-JAX-0A7EA4)](https://docs.jax.dev/)
+[![Work in progress](https://img.shields.io/badge/status-work--in--progress-C58A24)](#project-status)
 
-The current single-currency rates workflow provides:
+OpenXVA is a Python and JAX research library for interest-rate pricing,
+simulated portfolio exposure and counterparty XVA. JAX provides batched
+scenario calculations and automatic differentiation of supported pricing and
+risk inputs.
 
-- Differentiable discount curves, bonds, fixed and floating legs, and swaps.
-- Exact G2++ factor simulation, scenario valuation and pathwise sensitivities.
-- Immutable netting sets, expected exposure (EE), expected negative exposure
-  (ENE), and running time-averaged expected positive exposure (EPE).
-- Counterparties with hazard or survival curves and recovery assumptions.
-- Uncollateralized unilateral CVA with shared market paths and pathwise
-  discounting, with contributions by counterparty, netting set and interval.
-- JAX automatic differentiation of exposure and CVA with respect to curve
-  quotes, model parameters, credit inputs and supported contract amounts.
+## Project status
 
-CVA currently assumes independent counterparty default and constant recovery.
-Money-market discount integration and default quadrature require grid
-convergence checks. See the [pricing conventions](docs/credit-and-cva.md).
+OpenXVA is a work in progress. The next research step is to include a
+flow-informed MVA calculation.
 
-## Getting started
+## What is implemented
 
-Install the locked development environment with `uv sync --locked`. Enable
-64-bit precision for numerical work with `JAX_ENABLE_X64=1`; importing OpenXVA
-does not change JAX configuration.
+- **Rates pricing:** discount curves, bonds, fixed and floating legs, and
+  interest-rate swaps.
+- **Simulation and sensitivities:** exact Gaussian G2++ factor transitions,
+  scenario valuation, and JAX derivatives for supported curve, model, credit
+  and contract inputs. Path discounting uses grid-based numerical integration.
+- **Portfolio and credit risk:** legal netting, EE, ENE, running EPE, and
+  unilateral CVA under independent default and constant recovery. Network
+  results provide directional CVA and DVA attribution.
+- **Trade networks and clearing:** bilateral and cleared bookings, with VM,
+  pooled or conditional IM, and a funding-MVA estimate for cleared accounts.
 
-Explore the executed notebooks:
+The cleared-margin MVA workflow is a research prototype: IM is estimated from
+simulated rate paths and MVA uses a midpoint funding-cost calculation. It does
+not yet incorporate expected future client flows. Client-flow and swap
+termination scripts are exploratory examples with stylised assumptions, not
+calibrated production models.
 
-- [G2++ rates workflow](output/jupyter-notebook/g2pp-rates-workflow.ipynb)
-- [Netted exposure, EPE and sensitivities](output/jupyter-notebook/netting-set-exposure.ipynb)
-- [Unilateral CVA, rates risk and credit spread sensitivities using AAD](output/jupyter-notebook/cva-rates-sensitivities.ipynb)
+```mermaid
+flowchart LR
+  A[Curves and product cash flows] --> B[G2++ factor scenarios]
+  B --> C[Pathwise values]
+  C --> D[Netting and exposure<br/>EE · ENE · EPE]
+  D --> E[Unilateral CVA]
+  D --> F[Cleared member margin]
+  F --> G[Funding MVA<br/>research prototype]
+  H[JAX autodiff] -. sensitivities .-> C
+  H -. sensitivities .-> E
+```
 
-The [worked netting example](docs/credit-and-cva.md#coupon-payments-and-default-loss)
-shows how coupon payments and closeout affect the loss on default.
+## Install
 
-Run the [two-counterparty CVA example](examples/unilateral_cva.py) with
+Use Python 3.12 or newer. From a source checkout, install the locked
+development environment with [uv](https://docs.astral.sh/uv/):
+
+```sh
+uv sync --locked
+```
+
+Set `JAX_ENABLE_X64=1` for numerical work. OpenXVA leaves JAX configuration
+to the caller.
+
+## Quick example
+
+Differentiate the present value of a one-year, zero-coupon cash flow with
+respect to its continuously compounded zero rate:
+
+```python
+import jax
+import jax.numpy as jnp
+
+from openxva.market import PillarCurve
+
+
+def bond_value(zero_rate):
+    curve = PillarCurve([1.0], jnp.array([zero_rate]), "zero_rate")
+    return 100.0 * curve.discount(1.0)
+
+
+value = bond_value(0.03)
+rate_sensitivity = jax.grad(bond_value)(0.03)
+print(f"PV: {value:.4f}; dPV/dr: {rate_sensitivity:.4f}")
+```
+
+Run the larger [unilateral CVA example](examples/unilateral_cva.py) with
 `JAX_ENABLE_X64=1 uv run python examples/unilateral_cva.py`.
 
-## Development
+## Tutorials and guides
 
-Run `uv run pytest`, `uv run ruff check .` and
-`uv run ruff format --check .`. The suite covers analytical values,
-simulation moments, netting, exposure statistics, CVA benchmarks and
-sensitivities.
+Start with the workflow notebooks:
 
-See the [architecture](docs/architecture.md), [rates workflow](docs/rates-workflow.md)
-and [financial conventions](docs/conventions.md) for assumptions and interfaces.
+1. [Trades and pricing](output/jupyter-notebook/tutorials/01-trades-and-pricing.ipynb)
+   builds products and values their cash flows on simulated rate paths.
+2. [Portfolio exposure](output/jupyter-notebook/tutorials/02-portfolio-exposure.ipynb)
+   develops legal netting, EE, ENE and running EPE.
+3. [Credit and CVA](output/jupyter-notebook/tutorials/03-credit-and-cva.ipynb)
+   adds credit inputs, CVA attribution and sensitivities.
+
+For focused study, see the [G2++ rates workflow](output/jupyter-notebook/g2pp-rates-workflow.ipynb),
+[bilateral trade network](output/jupyter-notebook/bilateral-trade-network.ipynb),
+and [cleared margin/MVA research prototype](output/jupyter-notebook/tutorials/04-ccp-margin-and-mva.ipynb).
+The [exposure sensitivity](output/jupyter-notebook/netting-set-exposure.ipynb)
+and [CVA sensitivity](output/jupyter-notebook/cva-rates-sensitivities.ipynb)
+notebooks explore JAX differentiation in more detail. Short API lessons are in
+the [object tutorials](output/jupyter-notebook/object-tutorials/).
+
+Guides: [architecture](docs/architecture.md), [rates workflow](docs/rates-workflow.md),
+[credit and CVA](docs/credit-and-cva.md), [trade network and margin conventions](docs/trade-network.md),
+and [financial conventions](docs/conventions.md).
+
+## Scope and assumptions
+
+The integrated rates workflow is single-currency and single-curve. CVA uses
+independent counterparty default, constant recovery and midpoint default
+quadrature; grid convergence matters. Cleared MVA results depend on the
+simulation grid, path count and margin assumptions. See the
+[CVA conventions](docs/credit-and-cva.md) and
+[trade-network guide](docs/trade-network.md) before interpreting results.
