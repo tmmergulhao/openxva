@@ -1,6 +1,6 @@
 """Midpoint quadrature for unilateral uncollateralized CVA under independent default."""
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from typing import NamedTuple
 
 import jax.numpy as jnp
@@ -8,9 +8,10 @@ import numpy as np
 from jax import Array
 from jax.typing import ArrayLike
 
-from openxva.credit import Counterparty
+from openxva.credit import Counterparty, CreditCurve
 from openxva.market import DiscountCurve
 from openxva.models import G2ppModel, g2pp_path_discounts, simulate
+from openxva.portfolio import RatesTrade
 from openxva.products import InterestRateSwap, ZeroCouponBond
 from openxva.risk import netting_set_mtm_paths
 from openxva.simulation import build_simulation_grid
@@ -29,6 +30,48 @@ class CvaResult(NamedTuple):
     @property
     def totals(self) -> dict[str, Array]:
         return {key: values.sum() for key, values in self.contributions.items()}
+
+
+def _event_schedule(
+    trades: Iterable[RatesTrade],
+    curves: Iterable[CreditCurve],
+    integration_dates: ArrayLike,
+    max_simulation_step: float,
+) -> tuple[np.ndarray, list]:
+    dates = np.asarray(integration_dates)
+    if (
+        dates.ndim != 1
+        or not dates.size
+        or dates[0] != 0
+        or not np.isfinite(dates).all()
+        or (np.diff(dates) <= 0).any()
+    ):
+        raise ValueError("integration dates must increase strictly from zero")
+    if not np.isfinite(max_simulation_step) or max_simulation_step <= 0:
+        raise ValueError("max_simulation_step must be finite and positive")
+
+    events = {0.0}
+    resets = []
+    for trade in trades:
+        if isinstance(trade, ZeroCouponBond):
+            events.add(float(trade.maturity))
+            continue
+        events.update(trade.fixed_leg.schedule.payment_times.tolist())
+        if isinstance(trade, InterestRateSwap):
+            events.update(trade.floating_leg.schedule.payment_times.tolist())
+            resets.append(trade.floating_leg.fixing_times)
+            events.update(resets[-1].tolist())
+    horizon = max(events)
+    events.update(t for t in dates if t <= horizon)
+    for curve in curves:
+        events.update(
+            float(t) for t in getattr(curve, "pillar_times", ()) if t <= horizon
+        )
+    return np.array(sorted(events)), resets
+
+
+def _discounted_positive_mean(net: Array, discounts: Array) -> Array:
+    return (discounts * jnp.maximum(net, 0.0)).mean(axis=0)
 
 
 def unilateral_cva(
@@ -51,42 +94,17 @@ def unilateral_cva(
     parties = tuple(counterparties)
     if not parties or len({p.identifier for p in parties}) != len(parties):
         raise ValueError("supply counterparties with distinct identifiers")
-    dates = np.asarray(integration_dates)
-    if (
-        dates.ndim != 1
-        or not dates.size
-        or dates[0] != 0
-        or not np.isfinite(dates).all()
-        or (np.diff(dates) <= 0).any()
-    ):
-        raise ValueError("integration dates must increase strictly from zero")
-    if not np.isfinite(max_simulation_step) or max_simulation_step <= 0:
-        raise ValueError("max_simulation_step must be finite and positive")
-
-    events = {0.0}
-    resets = []
-    swap_counts = []
-    for party in parties:
-        for group in party.netting_sets:
-            count = 0
-            for trade in group.trades:
-                if isinstance(trade, ZeroCouponBond):
-                    events.add(float(trade.maturity))
-                    continue
-                events.update(trade.fixed_leg.schedule.payment_times.tolist())
-                if isinstance(trade, InterestRateSwap):
-                    events.update(trade.floating_leg.schedule.payment_times.tolist())
-                    fixing_times = trade.floating_leg.fixing_times
-                    events.update(fixing_times.tolist())
-                    resets.append(fixing_times)
-                    count += 1
-            swap_counts.append(count)
-    horizon = max(events)
-    events.update(t for t in dates if t <= horizon)
-    for party in parties:
-        pillars = getattr(party.credit_curve, "pillar_times", ())
-        events.update(float(t) for t in pillars if t <= horizon)
-    edges = np.array(sorted(events))
+    groups = [group for party in parties for group in party.netting_sets]
+    edges, resets = _event_schedule(
+        (t for group in groups for t in group.trades),
+        (p.credit_curve for p in parties),
+        integration_dates,
+        max_simulation_step,
+    )
+    swap_counts = [
+        sum(isinstance(t, InterestRateSwap) for t in group.trades) for group in groups
+    ]
+    horizon = edges[-1]
     if horizon == 0:
         return CvaResult(
             jnp.asarray(edges),
@@ -114,6 +132,6 @@ def unilateral_cva(
             local_grid = grid._replace(fixing_indices=grid.fixing_indices[offset:end])
             net = netting_set_mtm_paths(group, model, initial_curve, paths, local_grid)
             offset = end
-            rows.append(weights * (discounts * jnp.maximum(net, 0.0)).mean(axis=0))
+            rows.append(weights * _discounted_positive_mean(net, discounts))
         contributions[party.identifier] = jnp.stack(rows)
     return CvaResult(edges, contributions)

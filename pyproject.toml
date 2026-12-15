@@ -1,7 +1,7 @@
 [project]
 name = "openxva"
 version = "0.1.0"
-description = "Add your description here"
+description = "Python and JAX research library for derivatives pricing, counterparty risk and XVA."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

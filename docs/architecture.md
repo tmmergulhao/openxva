@@ -18,12 +18,13 @@ The planned components are:
 - Collateral: CSA, margin and netting agreements.
 - Network: dealers, CCPs and financial connections.
 
-The market, models, products, pricing and simulation components now contain a
-single-curve rates workflow. The portfolio and risk components build on it
-to simulate uncollateralized exposure for one netting set. See the
-[exposure example](rates-workflow.md#uncollateralized-exposure). The credit and CVA modules price
-[independent counterparty default](credit-and-cva.md) using those same trades
-and shared market paths. Collateral and financial networks remain planned.
+The market, models, products, pricing and simulation components support a
+single-curve rates workflow. Portfolio and risk components simulate exposure
+for netting sets, and credit and CVA modules price
+[independent counterparty default](credit-and-cva.md) using shared market
+paths. The network component supports bilateral and cleared bookings, with a
+research implementation of cleared VM, IM and funding MVA. Broader collateral
+agreement terms and flow-informed MVA remain future research.
 
 ## Design Principles
 
