@@ -1,18 +1,39 @@
-# OpenXVA
+<h1 align="center"><img src="docs/assets/openxva.svg" alt="OpenXVA" width="530"></h1>
+
+<p align="center">
+  <a href="https://tmmergulhao.github.io/openxva/">Homepage</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#quick-example">Quick example</a> ·
+  <a href="#tutorials-and-guides">Tutorials and guides</a> ·
+  <a href="#scope-and-assumptions">Scope and assumptions</a>
+</p>
 
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![JAX](https://img.shields.io/badge/Numerics-JAX-0A7EA4)](https://docs.jax.dev/)
 [![Work in progress](https://img.shields.io/badge/status-work--in--progress-C58A24)](#project-status)
 
-OpenXVA is a Python and JAX research library for interest-rate pricing,
-simulated portfolio exposure and counterparty XVA. JAX provides batched
-scenario calculations and automatic differentiation of supported pricing and
-risk inputs.
+**OpenXVA is a Python and JAX library for quantitative finance practitioners
+researching valuation adjustments (XVA).** Use it to test research ideas and
+generate realistic synthetic data for rates, exposure and margin studies.
+
+How much exposure remains when two swaps offset each other? In the
+[trade network notebook](output/jupyter-notebook/bilateral-trade-network.ipynb),
+keep the trades, counterparties and simulated rates fixed. Compare the
+exposure when the swaps sit under separate agreements with the exposure
+when both can net under one agreement.
 
 ## Project status
 
-OpenXVA is a work in progress. The next research step is to include a
-flow-informed MVA calculation.
+- **Available now.** Price rates products, simulate exposure and estimate
+  unilateral CVA. The cleared-margin prototype estimates the cost of funding
+  initial margin on an existing portfolio.
+- **In development.** The current research question is how future client
+  trades affect today's margin valuation adjustment (MVA). The
+  [client-flow examples](examples/client_flow_portfolio.py) explore CVA.
+  Flow-informed MVA is the next step.
+- **Planned.** Import your own portfolios, Credit Support Annex (CSA) terms
+  and franchise data such as client activity and trading patterns.
+  Today you build the portfolio and agreements in Python.
 
 ## What is implemented
 
@@ -28,10 +49,9 @@ flow-informed MVA calculation.
   pooled or conditional IM, and a funding-MVA estimate for cleared accounts.
 
 The cleared-margin MVA workflow is a research prototype: IM is estimated from
-simulated rate paths and MVA uses a midpoint funding-cost calculation. It does
-not yet incorporate expected future client flows. Client-flow and swap
-termination scripts are exploratory examples with stylised assumptions, not
-calibrated production models.
+simulated rate paths and MVA uses a midpoint funding-cost calculation. The
+client-flow and swap termination examples use stylised assumptions.
+The realism of synthetic data depends on the market inputs, model parameters and portfolio you choose.
 
 ```mermaid
 flowchart LR
@@ -49,15 +69,31 @@ flowchart LR
 
 ## Install
 
-Use Python 3.12 or newer. From a source checkout, install the locked
-development environment with [uv](https://docs.astral.sh/uv/):
+Install Git, [Python 3.12+](https://www.python.org/downloads/) and
+[uv](https://docs.astral.sh/uv/getting-started/installation/). From a macOS
+or Linux terminal, clone the repository and run the two-counterparty example.
 
 ```sh
-uv sync --locked
+git clone https://github.com/tmmergulhao/openxva.git
+cd openxva
+uv sync --locked --inexact
+JAX_ENABLE_X64=1 uv run python examples/unilateral_cva.py
 ```
 
-Set `JAX_ENABLE_X64=1` for numerical work. OpenXVA leaves JAX configuration
-to the caller.
+With the supplied seed, expect CVA of approximately USD 3.2590 for A and
+USD 6.4029 for B. OpenXVA leaves 64-bit precision to the caller. On Windows
+PowerShell, set `$env:JAX_ENABLE_X64 = "1"` before running
+`uv run python examples/unilateral_cva.py`.
+
+To run the notebooks locally, launch JupyterLab with the widgets used by
+the bilateral trade network. From the repository root, run the following command.
+
+```sh
+uv run --with jupyterlab --with ipywidgets jupyter lab
+```
+
+If JupyterLab asks for the **Python (OpenXVA)** kernel, select the Python 3
+kernel from this session. Start with [Trades and pricing](output/jupyter-notebook/tutorials/01-trades-and-pricing.ipynb).
 
 ## Quick example
 
@@ -84,8 +120,7 @@ print(f"PV: {value:.4f}; dPV/dr: {rate_sensitivity:.4f}")
 This prints `PV: 97.0446; dPV/dr: -97.0446`. A one-basis-point increase
 in the rate therefore lowers the PV by approximately 0.0097.
 
-Run the larger [unilateral CVA example](examples/unilateral_cva.py) with
-`JAX_ENABLE_X64=1 uv run python examples/unilateral_cva.py`.
+See the [unilateral CVA example](examples/unilateral_cva.py) for the full calculation used in the installation check.
 
 ## Tutorials and guides
 
@@ -97,10 +132,11 @@ Start with the workflow notebooks:
    develops legal netting, EE, ENE and running EPE.
 3. [Credit and CVA](output/jupyter-notebook/tutorials/03-credit-and-cva.ipynb)
    adds credit inputs, CVA attribution and sensitivities.
+4. [Clearing and MVA](output/jupyter-notebook/tutorials/04-ccp-margin-and-mva.ipynb)
+   moves a bilateral swap into clearing and reconciles its funding charge.
 
-For focused study, see the [G2++ rates workflow](output/jupyter-notebook/g2pp-rates-workflow.ipynb),
-[bilateral trade network](output/jupyter-notebook/bilateral-trade-network.ipynb),
-and [cleared margin/MVA research prototype](output/jupyter-notebook/tutorials/04-ccp-margin-and-mva.ipynb).
+For focused study, see the [G2++ rates workflow](output/jupyter-notebook/g2pp-rates-workflow.ipynb)
+and [bilateral trade network](output/jupyter-notebook/bilateral-trade-network.ipynb).
 The [exposure sensitivity](output/jupyter-notebook/netting-set-exposure.ipynb)
 and [CVA sensitivity](output/jupyter-notebook/cva-rates-sensitivities.ipynb)
 notebooks explore JAX differentiation in more detail. Short API lessons are in
