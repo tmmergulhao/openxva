@@ -35,14 +35,16 @@ calibrated production models.
 
 ```mermaid
 flowchart LR
-  A[Curves and product cash flows] --> B[G2++ factor scenarios]
-  B --> C[Pathwise values]
-  C --> D[Netting and exposure<br/>EE · ENE · EPE]
-  D --> E[Unilateral CVA]
-  D --> F[Cleared member margin]
-  F --> G[Funding MVA<br/>research prototype]
-  H[JAX autodiff] -. sensitivities .-> C
-  H -. sensitivities .-> E
+  A[G2++ scenarios and initial curve] --> B[Pathwise trade values]
+  B --> C[Netted values by agreement]
+  C --> D[Bilateral exposure<br/>EE · ENE · running EPE]
+  C --> E[Discounted positive exposure]
+  E --> F[Unilateral CVA]
+  K[Default probabilities and recovery] --> F
+  C --> G[Cleared margin-period losses]
+  S[Contractual settlements] --> G
+  G --> H[Posted initial margin]
+  H --> I[Funding MVA<br/>research prototype]
 ```
 
 ## Install
@@ -78,6 +80,9 @@ value = bond_value(0.03)
 rate_sensitivity = jax.grad(bond_value)(0.03)
 print(f"PV: {value:.4f}; dPV/dr: {rate_sensitivity:.4f}")
 ```
+
+This prints `PV: 97.0446; dPV/dr: -97.0446`. A one-basis-point increase
+in the rate therefore lowers the PV by approximately 0.0097.
 
 Run the larger [unilateral CVA example](examples/unilateral_cva.py) with
 `JAX_ENABLE_X64=1 uv run python examples/unilateral_cva.py`.
