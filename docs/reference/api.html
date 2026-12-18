@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python API · OpenXVA documentation</title>
+  <meta name="description" content="Python API in the OpenXVA data guide for quantitative researchers.">
+  <link rel="stylesheet" href="guide.css">
+  <script defer src="lookup.js"></script>
+  <script defer src="guide.js"></script>
+  <script defer src="../assets/paths.js"></script>
+</head>
+<body>
+<div class="market guide-paths" aria-hidden="true"><canvas></canvas></div>
+<a href="#content" class="skip">Skip to content</a>
+<header>
+  <div class="bar">
+    <a class="brand" href="../index.html" aria-label="OpenXVA homepage">
+      <svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><path fill="#61e9ff" d="M0 0h7v5h5v6H6V6H0zm0 22v-6h6v-5h6v6H7v5z"/><path fill="#ff76b7" d="M26 0h-7v5h-5v6h6V6h6zm0 22v-6h-6v-5h-6v6h5v5z"/></svg>
+      OpenXVA
+    </a>
+    <a class="guide-title" href="index.html">Documentation</a>
+    <button id="search" type="button" aria-label="Search documentation" aria-haspopup="dialog" hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <span>Search documentation</span><kbd>/</kbd>
+    </button>
+    <a class="repo" href="https://github.com/tmmergulhao/openxva">GitHub</a>
+  </div>
+</header>
+<div class="layout">
+  <nav aria-label="Documentation" id="chapters">
+    <button type="button" id="menu" aria-expanded="true" aria-controls="links" hidden>Contents<span>Python API</span></button>
+    <div id="links">
+      <div class="group">Getting started</div>
+      <a href="index.html">Overview</a>
+      <a href="walkthrough.html">Your first risk calculation</a>
+      <div class="group">Tutorials</div>
+      <a href="aad.html">Fast AAD for CVA and MVA</a>
+      <div class="group">Data model</div>
+      <a href="markets.html">Markets and scenarios</a>
+      <a href="products.html">Products and cash flows</a>
+      <a href="bookings.html">Trades and agreements</a>
+      <a href="results.html">Risk and margin outputs</a>
+      <div class="group">Files</div>
+      <a href="configuration.html">JSON configuration</a>
+      <a href="datasets.html">Termination datasets</a>
+      <a href="research.html">Flow MVA exports</a>
+      <div class="group">Reference</div>
+      <a href="pytrees.html">JAX PyTree catalogue</a>
+      <a href="api.html" aria-current="page">Python API</a>
+    </div>
+  </nav>
+  <main id="content" tabindex="-1">
+    <div class="crumb">Reference <span>/</span> Python API</div>
+    <article class="api">
+<h1 id="python-api">Python API</h1>
+<p>Look up a record to see its declared fields in order, or a function to check its arguments and return type. Each module heading gives the import path. Source links open the definition on GitHub.</p>
+<p>The index reads the package declarations at build time. It omits private helpers and JAX tree plumbing. <code>RatesTrade</code> is the union of <code>InterestRateSwap</code>, <code>ZeroCouponBond</code> and <code>FixedCouponBond</code>. <code>CreditTerms</code> is also available from <code>openxva.network</code>.</p>
+<h2 id="openxvacredit">openxva.credit</h2>
+<h3 id="build_credit_terms">build_credit_terms</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/credit.py#L203">Source</a></p>
+<pre><code class="language-text">build_credit_terms(data: CreditData) -&gt; CreditTerms
+</code></pre>
+<h3 id="counterparty">Counterparty</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/credit.py#L222">Source</a></p>
+<pre><code class="language-text">identifier: str = field(metadata={'static': True})
+credit_curve: CreditCurve
+recovery_rate: ArrayLike
+netting_sets: tuple[NettingSet, ...]
+</code></pre>
+<h3 id="creditcurve">CreditCurve</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/credit.py#L16">Source</a></p>
+<pre><code class="language-text">survival_probability(self, time: ArrayLike) -&gt; Array
+default_probability(self, start: ArrayLike, end: ArrayLike) -&gt; Array
+</code></pre>
+<h3 id="creditdata">CreditData</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/credit.py#L134">Source</a></p>
+<pre><code class="language-text">as_of: date
+pillar_times: ArrayLike
+values: ArrayLike
+input_type: Literal['hazard_rates', 'survival_probabilities']
+recovery: ArrayLike
+from_hazard_rates(cls, *, as_of: date, pillar_times: ArrayLike, hazard_rates: ArrayLike, recovery: ArrayLike) -&gt; Self
+from_survival_probabilities(cls, *, as_of: date, pillar_times: ArrayLike, probabilities: ArrayLike, recovery: ArrayLike) -&gt; Self
+</code></pre>
+<h3 id="creditterms">CreditTerms</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/credit.py#L108">Source</a></p>
+<pre><code class="language-text">curve: CreditCurve
+recovery: ArrayLike
+</code></pre>
+<h3 id="piecewiseflathazardcurve">PiecewiseFlatHazardCurve</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/credit.py#L33">Source</a></p>
+<pre><code class="language-text">pillar_times: ArrayLike
+hazard_rates: ArrayLike
+from_survival_probabilities(cls, pillar_times: ArrayLike, probabilities: ArrayLike) -&gt; Self
+survival_probability(self, time: ArrayLike) -&gt; Array
+default_probability(self, start: ArrayLike, end: ArrayLike) -&gt; Array
+</code></pre>
+<h2 id="openxvacva">openxva.cva</h2>
+<h3 id="cvaresult">CvaResult</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/cva.py#L20">Source</a></p>
+<pre><code class="language-text">interval_times: Array
+contributions: dict[str, Array]
+totals: dict[str, Array]  # property
+</code></pre>
+<h3 id="unilateral_cva">unilateral_cva</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/cva.py#L77">Source</a></p>
+<pre><code class="language-text">unilateral_cva(counterparties: Sequence[Counterparty], model: G2ppModel, initial_curve: DiscountCurve, integration_dates: ArrayLike, *, n_paths: int, key: Array, max_simulation_step: float) -&gt; CvaResult
+</code></pre>
+<h2 id="openxvamarket">openxva.market</h2>
+<h3 id="callablecurve">CallableCurve</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/market/discount_curves.py#L134">Source</a></p>
+<pre><code class="language-text">parameters: Any
+discount_fn: Callable[[Any, ArrayLike], ArrayLike]
+discount(self, maturity: ArrayLike) -&gt; Array
+</code></pre>
+<h3 id="discountcurve">DiscountCurve</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/market/discount_curves.py#L15">Source</a></p>
+<pre><code class="language-text">discount(self, maturity: ArrayLike) -&gt; Array
+</code></pre>
+<h3 id="flat_discount_factor">flat_discount_factor</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/market/discount_curves.py#L23">Source</a></p>
+<pre><code class="language-text">flat_discount_factor(rate: ArrayLike, maturity: ArrayLike) -&gt; Array
+</code></pre>
+<h3 id="pillarcurve">PillarCurve</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/market/discount_curves.py#L43">Source</a></p>
+<pre><code class="language-text">pillar_times: Array
+quotes: Array
+quote_type: str = 'discount_factor'
+discount(self, maturity: ArrayLike) -&gt; Array
+</code></pre>
+<h3 id="scenariodiscountcurve">ScenarioDiscountCurve</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/market/scenario_curves.py#L17">Source</a></p>
+<pre><code class="language-text">model: G2ppModel
+initial_curve: Any
+valuation_time: ArrayLike
+factors: ArrayLike
+discount(self, maturity: ArrayLike) -&gt; Array
+</code></pre>
+<h2 id="openxvamodels">openxva.models</h2>
+<h3 id="g2pp_discount_factor">g2pp_discount_factor</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/models/g2pp_pricing.py#L31">Source</a></p>
+<pre><code class="language-text">g2pp_discount_factor(model: G2ppModel, initial_curve: DiscountCurve, valuation_time: ArrayLike, maturity: ArrayLike, factors: ArrayLike) -&gt; Array
+</code></pre>
+<h3 id="g2pp_path_discounts">g2pp_path_discounts</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/models/g2pp_pricing.py#L92">Source</a></p>
+<pre><code class="language-text">g2pp_path_discounts(model: G2ppModel, initial_curve: DiscountCurve, paths: SimulationResult) -&gt; Array
+</code></pre>
+<h3 id="g2pp_short_rate">g2pp_short_rate</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/models/g2pp_pricing.py#L65">Source</a></p>
+<pre><code class="language-text">g2pp_short_rate(model: G2ppModel, initial_curve: DiscountCurve, valuation_time: ArrayLike, factors: ArrayLike) -&gt; Array
+</code></pre>
+<h3 id="g2ppmodel">G2ppModel</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/models/g2pp.py#L18">Source</a></p>
+<pre><code class="language-text">alpha1: ArrayLike
+alpha2: ArrayLike
+theta1: ArrayLike
+theta2: ArrayLike
+sigma1: ArrayLike
+sigma2: ArrayLike
+rho: ArrayLike
+g10: ArrayLike
+g20: ArrayLike
+from_json(cls, path: str | PathLike[str]) -&gt; 'G2ppModel'
+</code></pre>
+<h3 id="simulate">simulate</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/models/g2pp_simulation.py#L47">Source</a></p>
+<pre><code class="language-text">simulate(model: G2ppModel, times: ArrayLike, n_paths: int, key: Array) -&gt; SimulationResult
+</code></pre>
+<h3 id="validate_simulation_times">validate_simulation_times</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/models/g2pp_simulation.py#L24">Source</a></p>
+<pre><code class="language-text">validate_simulation_times(times: ArrayLike) -&gt; Array
+</code></pre>
+<h2 id="openxvanetwork">openxva.network</h2>
+<h3 id="bilateralagreement">BilateralAgreement</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/network/bookings.py#L37">Source</a></p>
+<pre><code class="language-text">id: str
+party_a: Participant
+party_b: Participant
+</code></pre>
+<h3 id="ccpmarginpolicy">CCPMarginPolicy</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/network/bookings.py#L48">Source</a></p>
+<pre><code class="language-text">confidence: float = 0.99
+margin_period: float = 10 / 252
+</code></pre>
+<h3 id="clearedagreement">ClearedAgreement</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/network/bookings.py#L60">Source</a></p>
+<pre><code class="language-text">id: str
+member: Participant
+ccp: Participant
+margin_policy: CCPMarginPolicy = CCPMarginPolicy()
+party_a: Participant  # property
+party_b: Participant  # property
+</code></pre>
+<h3 id="clearedmargin">ClearedMargin</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/network/margin.py#L17">Source</a></p>
+<pre><code class="language-text">member: str
+vm_posted: Array
+vm_received: Array
+im_posted: Array
+mva_contributions: Array | None
+</code></pre>
+<h3 id="directionalrisk">DirectionalRisk</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/network/risk.py#L65">Source</a></p>
+<pre><code class="language-text">expected_exposure: Array
+cva_contributions: Array | None
+</code></pre>
+<h3 id="network_risk">network_risk</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/network/risk.py#L115">Source</a></p>
+<pre><code class="language-text">network_risk(network: TradeNetwork, model: G2ppModel, initial_curve: DiscountCurve, observation_dates: ArrayLike, *, integration_dates: ArrayLike, credit: Mapping[str, CreditTerms] | None=None, funding_spreads: Mapping[str, float] | None=None, im_method: Literal['pooled', 'conditional']='pooled', n_inner_paths: int | None=None, n_paths: int, key: Array, max_simulation_step: float) -&gt; NetworkRisk
+</code></pre>
+<h3 id="networkrisk">NetworkRisk</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/network/risk.py#L85">Source</a></p>
+<pre><code class="language-text">observation_dates: Array
+interval_times: Array
+rows: dict[RiskKey, DirectionalRisk]
+cleared_margin: dict[str, ClearedMargin]
+participant_xva(self, participant: Participant) -&gt; ParticipantXVA
+</code></pre>
+<h3 id="participant">Participant</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/network/bookings.py#L16">Source</a></p>
+<pre><code class="language-text">id: str
+name: str
+role: Literal['dealer', 'corporate', 'ccp']
+credit: CreditData | None = field(default=None, compare=False, hash=False)
+</code></pre>
+<h3 id="participantxva">ParticipantXVA</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/network/risk.py#L70">Source</a></p>
+<pre><code class="language-text">cva: Array | None
+dva: Array | None
+mva: Array | None = 0.0
+adjustment: Array | None  # property
+</code></pre>
+<h3 id="riskkey">RiskKey</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/network/risk.py#L58">Source</a></p>
+<pre><code class="language-text">scope: Literal['agreement', 'trade']
+id: str
+viewer: str
+counterparty: str
+</code></pre>
+<h3 id="trade">Trade</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/network/bookings.py#L84">Source</a></p>
+<pre><code class="language-text">id: str
+product: ProductT
+parties: tuple[Participant, Participant] | None = None
+agreement: BilateralAgreement | ClearedAgreement | None = None
+between(self, first: Participant, second: Participant) -&gt; Self
+under(self, agreement: BilateralAgreement | ClearedAgreement) -&gt; Self
+sign(self, viewer: Participant | None=None) -&gt; int
+</code></pre>
+<h3 id="trade_mtm_paths">trade_mtm_paths</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/network/risk.py#L30">Source</a></p>
+<pre><code class="language-text">trade_mtm_paths(trade: Trade, model: G2ppModel, initial_curve: DiscountCurve, paths: SimulationResult, grid: SimulationGrid, *, viewer: Participant | None=None, fixing_indices: ArrayLike | None=None) -&gt; Array
+</code></pre>
+<h3 id="tradenetwork">TradeNetwork</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/network/bookings.py#L122">Source</a></p>
+<pre><code class="language-text">currency: str
+participants: tuple[Participant, ...]
+agreements: tuple[BilateralAgreement | ClearedAgreement, ...]
+trades: tuple[Trade, ...]
+with_trade(self, trade: Trade) -&gt; Self
+</code></pre>
+<h2 id="openxvaportfolio">openxva.portfolio</h2>
+<h3 id="nettingset">NettingSet</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/portfolio.py#L14">Source</a></p>
+<pre><code class="language-text">trades: tuple[RatesTrade, ...]
+</code></pre>
+<h2 id="openxvapricing">openxva.pricing</h2>
+<h3 id="bond_mtm_paths">bond_mtm_paths</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/pricing/scenarios.py#L127">Source</a></p>
+<pre><code class="language-text">bond_mtm_paths(bond: ZeroCouponBond | FixedCouponBond, model: G2ppModel, initial_curve: DiscountCurve, result: SimulationResult, grid: SimulationGrid) -&gt; Array
+</code></pre>
+<h3 id="bond_present_value">bond_present_value</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/pricing/rates.py#L168">Source</a></p>
+<pre><code class="language-text">bond_present_value(bond: ZeroCouponBond | FixedCouponBond, valuation_time: ArrayLike, discount_curve: DiscountCurve) -&gt; Array
+</code></pre>
+<h3 id="coupon_summary">coupon_summary</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/pricing/rates.py#L192">Source</a></p>
+<pre><code class="language-text">coupon_summary(product: FixedLeg | FloatingLeg | InterestRateSwap, valuation_time: float, fixings: Fixings | None=None, discount_curve: DiscountCurve | None=None, *, scenario: int=0) -&gt; str
+</code></pre>
+<h3 id="fixed_coupon_bond_present_value">fixed_coupon_bond_present_value</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/pricing/bonds.py#L31">Source</a></p>
+<pre><code class="language-text">fixed_coupon_bond_present_value(coupon_cash_flows: ArrayLike, notional: ArrayLike, discount_factors: ArrayLike) -&gt; Array
+</code></pre>
+<h3 id="fixed_leg_present_value">fixed_leg_present_value</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/pricing/rates.py#L44">Source</a></p>
+<pre><code class="language-text">fixed_leg_present_value(leg: FixedLeg, valuation_time: ArrayLike, discount_curve: DiscountCurve) -&gt; Array
+</code></pre>
+<h3 id="floating_leg_present_value">floating_leg_present_value</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/pricing/rates.py#L114">Source</a></p>
+<pre><code class="language-text">floating_leg_present_value(leg: FloatingLeg, valuation_time: ArrayLike, discount_curve: DiscountCurve, fixings: Fixings) -&gt; Array
+</code></pre>
+<h3 id="par_swap_rate">par_swap_rate</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/pricing/rates.py#L146">Source</a></p>
+<pre><code class="language-text">par_swap_rate(swap: InterestRateSwap, valuation_time: ArrayLike, discount_curve: DiscountCurve, fixings: Fixings) -&gt; Array
+</code></pre>
+<h3 id="present_value">present_value</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/pricing/cashflows.py#L8">Source</a></p>
+<pre><code class="language-text">present_value(cash_flows: ArrayLike, discount_factors: ArrayLike) -&gt; Array
+</code></pre>
+<h3 id="simulated_fixings">simulated_fixings</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/pricing/scenarios.py#L41">Source</a></p>
+<pre><code class="language-text">simulated_fixings(model: G2ppModel, initial_curve: DiscountCurve, floating_leg: FloatingLeg, result: SimulationResult, grid: SimulationGrid, fixing_indices: ArrayLike) -&gt; Fixings
+</code></pre>
+<h3 id="swap_mtm_paths">swap_mtm_paths</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/pricing/scenarios.py#L94">Source</a></p>
+<pre><code class="language-text">swap_mtm_paths(swap: InterestRateSwap, model: G2ppModel, initial_curve: DiscountCurve, result: SimulationResult, grid: SimulationGrid, fixing_indices: ArrayLike) -&gt; Array
+</code></pre>
+<h3 id="swap_present_value">swap_present_value</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/pricing/rates.py#L132">Source</a></p>
+<pre><code class="language-text">swap_present_value(swap: InterestRateSwap, valuation_time: ArrayLike, discount_curve: DiscountCurve, fixings: Fixings) -&gt; Array
+</code></pre>
+<h3 id="validate_required_fixings">validate_required_fixings</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/pricing/rates.py#L58">Source</a></p>
+<pre><code class="language-text">validate_required_fixings(leg: FloatingLeg, valuation_time: ArrayLike, fixings: Fixings) -&gt; None
+</code></pre>
+<h3 id="zero_coupon_bond_present_value">zero_coupon_bond_present_value</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/pricing/bonds.py#L10">Source</a></p>
+<pre><code class="language-text">zero_coupon_bond_present_value(notional: ArrayLike, discount_factor: ArrayLike) -&gt; Array
+</code></pre>
+<h2 id="openxvaproducts">openxva.products</h2>
+<h3 id="fixedcouponbond">FixedCouponBond</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/products/rates.py#L245">Source</a></p>
+<pre><code class="language-text">fixed_leg: FixedLeg
+redemption: Array
+</code></pre>
+<h3 id="fixedleg">FixedLeg</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/products/rates.py#L108">Source</a></p>
+<pre><code class="language-text">schedule: Schedule
+notional: Array
+fixed_rate: Array
+direction: Array
+</code></pre>
+<h3 id="fixings">Fixings</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/products/rates.py#L183">Source</a></p>
+<pre><code class="language-text">rates: Array
+available: Array
+</code></pre>
+<h3 id="floatingleg">FloatingLeg</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/products/rates.py#L142">Source</a></p>
+<pre><code class="language-text">schedule: Schedule
+fixing_times: Array
+notional: Array
+spread: Array
+direction: Array
+</code></pre>
+<h3 id="interestrateswap">InterestRateSwap</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/products/rates.py#L205">Source</a></p>
+<pre><code class="language-text">fixed_leg: FixedLeg
+floating_leg: FloatingLeg
+</code></pre>
+<h3 id="schedule">Schedule</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/products/rates.py#L59">Source</a></p>
+<pre><code class="language-text">accrual_starts: Array
+accrual_ends: Array
+payment_times: Array
+accrual_fractions: Array
+</code></pre>
+<h3 id="zerocouponbond">ZeroCouponBond</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/products/rates.py#L230">Source</a></p>
+<pre><code class="language-text">notional: Array
+maturity: Array
+</code></pre>
+<h2 id="openxvarisk">openxva.risk</h2>
+<h3 id="exposureprofile">ExposureProfile</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/risk.py#L20">Source</a></p>
+<pre><code class="language-text">valuation_times: Array
+expected_exposure: Array
+expected_negative_exposure: Array
+running_epe(self) -&gt; Array
+from_mtm_paths(cls, valuation_times: ArrayLike, net_mtm: ArrayLike) -&gt; Self
+simulate(cls, netting_set: NettingSet, model: G2ppModel, initial_curve: DiscountCurve, valuation_times: ArrayLike, *, n_paths: int, key: Array) -&gt; Self
+</code></pre>
+<h3 id="netting_set_mtm_paths">netting_set_mtm_paths</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/risk.py#L77">Source</a></p>
+<pre><code class="language-text">netting_set_mtm_paths(netting_set: NettingSet, model: G2ppModel, initial_curve: DiscountCurve, paths: SimulationResult, grid: SimulationGrid) -&gt; Array
+</code></pre>
+<h2 id="openxvasimulation">openxva.simulation</h2>
+<h3 id="build_simulation_grid">build_simulation_grid</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/simulation/grids.py#L62">Source</a></p>
+<pre><code class="language-text">build_simulation_grid(valuation_times: ArrayLike, fixing_times_by_product: Iterable[ArrayLike], extra_times: ArrayLike | None=None, *, tolerance: float=1e-12) -&gt; SimulationGrid
+</code></pre>
+<h3 id="simulationconfig">SimulationConfig</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/simulation/config.py#L10">Source</a></p>
+<pre><code class="language-text">n_paths: int
+seed: int
+from_json(cls, path: str | PathLike[str]) -&gt; 'SimulationConfig'
+</code></pre>
+<h3 id="simulationgrid">SimulationGrid</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/simulation/grids.py#L15">Source</a></p>
+<pre><code class="language-text">times: Array
+valuation_indices: Array
+fixing_indices: tuple[Array, ...]
+</code></pre>
+<h3 id="simulationresult">SimulationResult</h3>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/simulation/results.py#L8">Source</a></p>
+<pre><code class="language-text">times: Array
+factors: Array
+</code></pre>
+    </article>
+    <footer>
+      <a rel="prev" href="pytrees.html"><small>Previous</small>JAX PyTree catalogue</a>
+    </footer>
+  </main>
+  <nav id="outline" aria-label="On this page">
+    <div class="group">On this page</div>
+    <a href="#openxvacredit">openxva.credit</a>
+    <a href="#openxvacva">openxva.cva</a>
+    <a href="#openxvamarket">openxva.market</a>
+    <a href="#openxvamodels">openxva.models</a>
+    <a href="#openxvanetwork">openxva.network</a>
+    <a href="#openxvaportfolio">openxva.portfolio</a>
+    <a href="#openxvapricing">openxva.pricing</a>
+    <a href="#openxvaproducts">openxva.products</a>
+    <a href="#openxvarisk">openxva.risk</a>
+    <a href="#openxvasimulation">openxva.simulation</a>
+  </nav>
+</div>
+<dialog id="finder" aria-label="Search documentation">
+  <div class="search-row">
+    <input type="search" id="query" aria-label="Search by topic, field or API name" placeholder="Search by topic, field or API name" autocomplete="off">
+    <button type="button" id="close">Close</button>
+  </div>
+  <div id="count" role="status"></div>
+  <div id="matches"></div>
+</dialog>
+</body>
+</html>

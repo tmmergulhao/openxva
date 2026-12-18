@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Risk and margin outputs · OpenXVA documentation</title>
+  <meta name="description" content="Risk and margin outputs in the OpenXVA data guide for quantitative researchers.">
+  <link rel="stylesheet" href="guide.css">
+  <script defer src="lookup.js"></script>
+  <script defer src="guide.js"></script>
+  <script defer src="../assets/paths.js"></script>
+</head>
+<body>
+<div class="market guide-paths" aria-hidden="true"><canvas></canvas></div>
+<a href="#content" class="skip">Skip to content</a>
+<header>
+  <div class="bar">
+    <a class="brand" href="../index.html" aria-label="OpenXVA homepage">
+      <svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><path fill="#61e9ff" d="M0 0h7v5h5v6H6V6H0zm0 22v-6h6v-5h6v6H7v5z"/><path fill="#ff76b7" d="M26 0h-7v5h-5v6h6V6h6zm0 22v-6h-6v-5h-6v6h5v5z"/></svg>
+      OpenXVA
+    </a>
+    <a class="guide-title" href="index.html">Documentation</a>
+    <button id="search" type="button" aria-label="Search documentation" aria-haspopup="dialog" hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <span>Search documentation</span><kbd>/</kbd>
+    </button>
+    <a class="repo" href="https://github.com/tmmergulhao/openxva">GitHub</a>
+  </div>
+</header>
+<div class="layout">
+  <nav aria-label="Documentation" id="chapters">
+    <button type="button" id="menu" aria-expanded="true" aria-controls="links" hidden>Contents<span>Risk and margin outputs</span></button>
+    <div id="links">
+      <div class="group">Getting started</div>
+      <a href="index.html">Overview</a>
+      <a href="walkthrough.html">Your first risk calculation</a>
+      <div class="group">Tutorials</div>
+      <a href="aad.html">Fast AAD for CVA and MVA</a>
+      <div class="group">Data model</div>
+      <a href="markets.html">Markets and scenarios</a>
+      <a href="products.html">Products and cash flows</a>
+      <a href="bookings.html">Trades and agreements</a>
+      <a href="results.html" aria-current="page">Risk and margin outputs</a>
+      <div class="group">Files</div>
+      <a href="configuration.html">JSON configuration</a>
+      <a href="datasets.html">Termination datasets</a>
+      <a href="research.html">Flow MVA exports</a>
+      <div class="group">Reference</div>
+      <a href="pytrees.html">JAX PyTree catalogue</a>
+      <a href="api.html">Python API</a>
+    </div>
+  </nav>
+  <main id="content" tabindex="-1">
+    <div class="crumb">Data model <span>/</span> Risk and margin outputs</div>
+    <article>
+<h1 id="risk-and-margin-outputs">Risk and margin outputs</h1>
+<p>Why can a cleared swap show zero expected exposure and still cost money to fund?
+OpenXVA assumes that variation margin covers the current mark-to-market. The
+clearing member still posts initial margin against possible losses during closeout.
+To reconcile the two figures, look up the same agreement in both <code>NetworkRisk.rows</code>
+and <code>NetworkRisk.cleared_margin</code>.</p>
+<h2 id="dates-and-units">Dates and units</h2>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/network/risk.py"><code>network_risk</code></a>
+returns amounts in the network currency. Times are year fractions from valuation.
+Use the returned arrays to label each series.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Length</th>
+<th>What it indexes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>observation_dates</code></td>
+<td><code>O</code></td>
+<td>The requested dates for exposure and margin balances</td>
+</tr>
+<tr>
+<td><code>interval_times</code></td>
+<td><code>I + 1</code></td>
+<td>The boundaries of <code>I</code> intervals for default losses and funding costs</td>
+</tr>
+</tbody>
+</table>
+<p>Contribution <code>i</code> covers the interval between boundaries <code>i</code> and <code>i + 1</code>.
+The engine combines integration dates starting at zero with payments, resets
+and available credit pillars through final maturity. A coupon date can therefore
+split one requested interval into two.</p>
+<h2 id="exposure-profiles">Exposure profiles</h2>
+<p>For a single netting set, <code>ExposureProfile.from_mtm_paths</code> takes an array of
+signed values with paths in rows and valuation dates in columns. At each date,
+<code>expected_exposure</code> averages the positive part. <code>expected_negative_exposure</code>
+averages the magnitude of the negative part. Both series are nonnegative and
+undiscounted. With strictly increasing dates starting at zero, <code>running_epe()</code>
+returns the time average of linearly interpolated expected exposure up to each
+date. Its opening value equals the opening exposure.</p>
+<h2 id="directional-risk">Directional risk</h2>
+<p>Each <a href="bookings.html">agreement with trades</a> produces two rows, one per
+direction. For example, <code>RiskKey("agreement", "A1", "bank", "client")</code> measures
+the bank's exposure to the client. Swap the final two IDs for the client's view.
+Each trade with two parties and no agreement has its own pair of rows under
+scope <code>"trade"</code> and its trade ID.
+Standalone inventory has no row.</p>
+<table>
+<thead>
+<tr>
+<th><code>DirectionalRisk</code> field</th>
+<th>Shape</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>expected_exposure</code></td>
+<td><code>(O,)</code></td>
+<td>Mean positive part of the viewer's net value, undiscounted</td>
+</tr>
+<tr>
+<td><code>cva_contributions</code></td>
+<td><code>(I,)</code> or <code>None</code></td>
+<td>Time-zero expected credit losses by interval</td>
+</tr>
+</tbody>
+</table>
+<p>For bilateral positions, the engine nets signed values within each group on
+each path before taking the positive part. It discounts midpoint exposure
+path by path, averages it and multiplies by the interval default probability
+and <code>1 - recovery</code>. Missing counterparty terms in the <code>credit</code> mapping leave
+CVA unavailable. Cleared rows contain explicit zeros for both fields under
+the full variation margin assumption.</p>
+<h2 id="cleared-margin">Cleared margin</h2>
+<p>Look up <code>cleared_margin[agreement.id]</code> for the clearing member's balances.
+The <code>member</code> field holds the ID of the participant whose funding spread applies.
+Let <code>V</code> be the net value to that member on a path.</p>
+<table>
+<thead>
+<tr>
+<th><code>ClearedMargin</code> field</th>
+<th>Shape</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vm_posted</code></td>
+<td><code>(O,)</code></td>
+<td>Variation margin posted, <code>mean(max(-V, 0))</code></td>
+</tr>
+<tr>
+<td><code>vm_received</code></td>
+<td><code>(O,)</code></td>
+<td>Variation margin received, <code>mean(max(V, 0))</code></td>
+</tr>
+<tr>
+<td><code>im_posted</code></td>
+<td><code>(O,)</code></td>
+<td>Mean initial margin posted</td>
+</tr>
+<tr>
+<td><code>mva_contributions</code></td>
+<td><code>(I,)</code> or <code>None</code></td>
+<td>Time-zero cost of funding posted initial margin</td>
+</tr>
+</tbody>
+</table>
+<p>The <a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/network/margin.py">margin prototype</a>
+takes a loss quantile over the margin period, includes intervening settlements
+and floors the result at zero. The default policy uses 99% confidence and
+<code>10 / 252</code> years. Pooled estimation takes one quantile across outer paths per
+date. Conditional estimation uses <code>n_inner_paths</code> continuations from each
+outer state. Both estimates use simulated value at risk (VaR). This workflow
+does not implement ISDA SIMM or reproduce a specific clearing house’s rules.</p>
+<p>For each interval, the funding charge is
+<code>spread × interval length × mean(discount factor × posted IM)</code> at the midpoint.
+Supply the annual decimal spread in <code>funding_spreads[member.id]</code>. Omitting it
+leaves MVA unavailable.</p>
+<h2 id="participant-totals">Participant totals</h2>
+<p><code>result.participant_xva(participant)</code> sums the viewer's CVA, the opposite
+side's CVA as own-default benefit (DVA), and the member's funding costs (MVA).
+The signed adjustment to clean value is <code>dva - cva - mva</code>. A missing
+contribution makes its total and the adjustment <code>None</code>. A participant with
+no bookings has zero totals.</p>
+<h2 id="unilateral-cva">Unilateral CVA</h2>
+<p>The separate <a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/cva.py"><code>unilateral_cva</code> calculation</a>
+returns a <code>CvaResult</code>. Its <code>contributions[counterparty.identifier]</code> matrix has
+one row per legal netting set in input order and one column per interval.
+<code>totals[counterparty.identifier]</code> sums both axes into a time-zero charge.</p>
+    </article>
+    <footer>
+      <a rel="prev" href="bookings.html"><small>Previous</small>Trades and agreements</a>
+      <a rel="next" href="configuration.html"><small>Next</small>JSON configuration</a>
+    </footer>
+  </main>
+  <nav id="outline" aria-label="On this page">
+    <div class="group">On this page</div>
+    <a href="#dates-and-units">Dates and units</a>
+    <a href="#exposure-profiles">Exposure profiles</a>
+    <a href="#directional-risk">Directional risk</a>
+    <a href="#cleared-margin">Cleared margin</a>
+    <a href="#participant-totals">Participant totals</a>
+    <a href="#unilateral-cva">Unilateral CVA</a>
+  </nav>
+</div>
+<dialog id="finder" aria-label="Search documentation">
+  <div class="search-row">
+    <input type="search" id="query" aria-label="Search by topic, field or API name" placeholder="Search by topic, field or API name" autocomplete="off">
+    <button type="button" id="close">Close</button>
+  </div>
+  <div id="count" role="status"></div>
+  <div id="matches"></div>
+</dialog>
+</body>
+</html>

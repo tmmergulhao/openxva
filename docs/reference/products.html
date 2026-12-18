@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Products and cash flows · OpenXVA documentation</title>
+  <meta name="description" content="Products and cash flows in the OpenXVA data guide for quantitative researchers.">
+  <link rel="stylesheet" href="guide.css">
+  <script defer src="lookup.js"></script>
+  <script defer src="guide.js"></script>
+  <script defer src="../assets/paths.js"></script>
+</head>
+<body>
+<div class="market guide-paths" aria-hidden="true"><canvas></canvas></div>
+<a href="#content" class="skip">Skip to content</a>
+<header>
+  <div class="bar">
+    <a class="brand" href="../index.html" aria-label="OpenXVA homepage">
+      <svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><path fill="#61e9ff" d="M0 0h7v5h5v6H6V6H0zm0 22v-6h6v-5h6v6H7v5z"/><path fill="#ff76b7" d="M26 0h-7v5h-5v6h6V6h6zm0 22v-6h-6v-5h-6v6h5v5z"/></svg>
+      OpenXVA
+    </a>
+    <a class="guide-title" href="index.html">Documentation</a>
+    <button id="search" type="button" aria-label="Search documentation" aria-haspopup="dialog" hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <span>Search documentation</span><kbd>/</kbd>
+    </button>
+    <a class="repo" href="https://github.com/tmmergulhao/openxva">GitHub</a>
+  </div>
+</header>
+<div class="layout">
+  <nav aria-label="Documentation" id="chapters">
+    <button type="button" id="menu" aria-expanded="true" aria-controls="links" hidden>Contents<span>Products and cash flows</span></button>
+    <div id="links">
+      <div class="group">Getting started</div>
+      <a href="index.html">Overview</a>
+      <a href="walkthrough.html">Your first risk calculation</a>
+      <div class="group">Tutorials</div>
+      <a href="aad.html">Fast AAD for CVA and MVA</a>
+      <div class="group">Data model</div>
+      <a href="markets.html">Markets and scenarios</a>
+      <a href="products.html" aria-current="page">Products and cash flows</a>
+      <a href="bookings.html">Trades and agreements</a>
+      <a href="results.html">Risk and margin outputs</a>
+      <div class="group">Files</div>
+      <a href="configuration.html">JSON configuration</a>
+      <a href="datasets.html">Termination datasets</a>
+      <a href="research.html">Flow MVA exports</a>
+      <div class="group">Reference</div>
+      <a href="pytrees.html">JAX PyTree catalogue</a>
+      <a href="api.html">Python API</a>
+    </div>
+  </nav>
+  <main id="content" tabindex="-1">
+    <div class="crumb">Data model <span>/</span> Products and cash flows</div>
+    <article>
+<h1 id="products-and-cash-flows">Products and cash flows</h1>
+<p>Start with contractual cash flows from the holder’s perspective. Enter a positive notional and use the leg direction to receive (<code>+1</code>) or pay (<code>-1</code>). The <a href="bookings.html">trade booking</a> determines which party holds that position.</p>
+<h2 id="coupon-schedules">Coupon schedules</h2>
+<p>A <code>Schedule</code> stores four finite vectors with the same nonzero length. Entry <code>i</code> in each vector refers to the same coupon. Times run from the valuation origin in years.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Example</th>
+<th>Constraint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>accrual_starts</code></td>
+<td><code>[0.0, 0.5]</code></td>
+<td>Nonnegative, ordered periods without overlap</td>
+</tr>
+<tr>
+<td><code>accrual_ends</code></td>
+<td><code>[0.5, 1.0]</code></td>
+<td>Each end follows its start</td>
+</tr>
+<tr>
+<td><code>payment_times</code></td>
+<td><code>[0.5, 1.0]</code></td>
+<td>Equal to the accrual ends</td>
+</tr>
+<tr>
+<td><code>accrual_fractions</code></td>
+<td><code>[0.5, 0.5]</code></td>
+<td>Positive coupon weights supplied by the caller</td>
+</tr>
+</tbody>
+</table>
+<h2 id="swaps">Swaps</h2>
+<p><code>FixedLeg</code> takes a schedule, notional, decimal <code>fixed_rate</code> and direction. A USD 1 million receiver at 3% earns USD 15,000 on a half-year coupon. <code>FloatingLeg</code> adds a decimal <code>spread</code> to a simple rate. Its <code>fixing_times</code> must equal the accrual starts.</p>
+<pre><code class="language-python">from openxva.products import FixedLeg, FloatingLeg, InterestRateSwap, Schedule
+
+schedule = Schedule([0.0, 0.5], [0.5, 1.0], [0.5, 1.0], [0.5, 0.5])
+fixed = FixedLeg(schedule, 1_000_000.0, 0.03, 1)
+floating = FloatingLeg(schedule, schedule.accrual_starts, 1_000_000.0, 0.0, -1)
+swap = InterestRateSwap(fixed, floating)
+</code></pre>
+<p>The legs must have opposite directions. The swap exchanges coupons only. The <a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/pricing/rates.py">rates pricers</a> exclude payments at or before the valuation time.</p>
+<h2 id="fixings">Fixings</h2>
+<p><code>Fixings.rates</code> stores finite simple rates <strong>excluding</strong> the spread. <code>Fixings.available</code> is a Boolean array of the same shape. Both arrays use either <code>(coupons,)</code> or <code>(paths, coupons)</code>. Use a finite placeholder with <code>False</code> for an unknown rate.</p>
+<p>A coupon needs a known fixing when its reset is at or before valuation and its payment is still due. In the swap above, at time zero the first fixing is required and the second is projected. At time 0.5 the first coupon has settled and the second fixing is required. Call <code>validate_required_fixings</code> on concrete inputs before using a JIT-compiled pricer.</p>
+<h2 id="bonds">Bonds</h2>
+<table>
+<thead>
+<tr>
+<th>Product</th>
+<th>Cash flows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ZeroCouponBond</code></td>
+<td>Positive <code>notional</code> paid once at nonnegative <code>maturity</code></td>
+</tr>
+<tr>
+<td><code>FixedCouponBond</code></td>
+<td><code>fixed_leg</code> coupons plus the supplied scalar <code>redemption</code> on the final date</td>
+</tr>
+</tbody>
+</table>
+<p>The fixed leg’s sign applies to coupons. The pricer adds the redemption as entered. For the opposite side of the whole bond, reverse the parties on the trade.</p>
+<h2 id="valuation-arrays">Valuation arrays</h2>
+<p><code>present_value</code> multiplies signed cash amounts by their corresponding discount factors and sums over the final axis. Keep payment dates on that axis and paths or other batch dimensions ahead of it. The caller aligns dates.</p>
+<p><a href="api.html#openxvaproducts">See the product declarations</a> · <a href="https://github.com/tmmergulhao/openxva/blob/main/output/jupyter-notebook/tutorials/01-trades-and-pricing.ipynb">Inspect a swap in the pricing tutorial</a></p>
+    </article>
+    <footer>
+      <a rel="prev" href="markets.html"><small>Previous</small>Markets and scenarios</a>
+      <a rel="next" href="bookings.html"><small>Next</small>Trades and agreements</a>
+    </footer>
+  </main>
+  <nav id="outline" aria-label="On this page">
+    <div class="group">On this page</div>
+    <a href="#coupon-schedules">Coupon schedules</a>
+    <a href="#swaps">Swaps</a>
+    <a href="#fixings">Fixings</a>
+    <a href="#bonds">Bonds</a>
+    <a href="#valuation-arrays">Valuation arrays</a>
+  </nav>
+</div>
+<dialog id="finder" aria-label="Search documentation">
+  <div class="search-row">
+    <input type="search" id="query" aria-label="Search by topic, field or API name" placeholder="Search by topic, field or API name" autocomplete="off">
+    <button type="button" id="close">Close</button>
+  </div>
+  <div id="count" role="status"></div>
+  <div id="matches"></div>
+</dialog>
+</body>
+</html>

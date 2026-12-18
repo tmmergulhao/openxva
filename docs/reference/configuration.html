@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JSON configuration · OpenXVA documentation</title>
+  <meta name="description" content="JSON configuration in the OpenXVA data guide for quantitative researchers.">
+  <link rel="stylesheet" href="guide.css">
+  <script defer src="lookup.js"></script>
+  <script defer src="guide.js"></script>
+  <script defer src="../assets/paths.js"></script>
+</head>
+<body>
+<div class="market guide-paths" aria-hidden="true"><canvas></canvas></div>
+<a href="#content" class="skip">Skip to content</a>
+<header>
+  <div class="bar">
+    <a class="brand" href="../index.html" aria-label="OpenXVA homepage">
+      <svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><path fill="#61e9ff" d="M0 0h7v5h5v6H6V6H0zm0 22v-6h6v-5h6v6H7v5z"/><path fill="#ff76b7" d="M26 0h-7v5h-5v6h6V6h6zm0 22v-6h-6v-5h-6v6h5v5z"/></svg>
+      OpenXVA
+    </a>
+    <a class="guide-title" href="index.html">Documentation</a>
+    <button id="search" type="button" aria-label="Search documentation" aria-haspopup="dialog" hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <span>Search documentation</span><kbd>/</kbd>
+    </button>
+    <a class="repo" href="https://github.com/tmmergulhao/openxva">GitHub</a>
+  </div>
+</header>
+<div class="layout">
+  <nav aria-label="Documentation" id="chapters">
+    <button type="button" id="menu" aria-expanded="true" aria-controls="links" hidden>Contents<span>JSON configuration</span></button>
+    <div id="links">
+      <div class="group">Getting started</div>
+      <a href="index.html">Overview</a>
+      <a href="walkthrough.html">Your first risk calculation</a>
+      <div class="group">Tutorials</div>
+      <a href="aad.html">Fast AAD for CVA and MVA</a>
+      <div class="group">Data model</div>
+      <a href="markets.html">Markets and scenarios</a>
+      <a href="products.html">Products and cash flows</a>
+      <a href="bookings.html">Trades and agreements</a>
+      <a href="results.html">Risk and margin outputs</a>
+      <div class="group">Files</div>
+      <a href="configuration.html" aria-current="page">JSON configuration</a>
+      <a href="datasets.html">Termination datasets</a>
+      <a href="research.html">Flow MVA exports</a>
+      <div class="group">Reference</div>
+      <a href="pytrees.html">JAX PyTree catalogue</a>
+      <a href="api.html">Python API</a>
+    </div>
+  </nav>
+  <main id="content" tabindex="-1">
+    <div class="crumb">Files <span>/</span> JSON configuration</div>
+    <article>
+<h1 id="json-configuration">JSON configuration</h1>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/examples/g2pp_parameters.json">examples/g2pp_parameters.json</a> contains two independent objects. Load one or both from the same UTF-8 file.</p>
+<pre><code class="language-json">{
+  &quot;model&quot;: {
+    &quot;type&quot;: &quot;g2pp&quot;,
+    &quot;alpha1&quot;: 0.1,
+    &quot;alpha2&quot;: 0.3,
+    &quot;theta1&quot;: 0.0,
+    &quot;theta2&quot;: 0.0,
+    &quot;sigma1&quot;: 0.01,
+    &quot;sigma2&quot;: 0.015,
+    &quot;rho&quot;: -0.5,
+    &quot;g10&quot;: 0.0,
+    &quot;g20&quot;: 0.0
+  },
+  &quot;simulation&quot;: {
+    &quot;n_paths&quot;: 256,
+    &quot;seed&quot;: 42
+  }
+}
+</code></pre>
+<h2 id="model-parameters">Model parameters</h2>
+<p><code>G2ppModel.from_json(path)</code> reads <code>model</code>. Each numbered pair describes the first and second Gaussian factors. All nine numbers must be finite real scalars.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type and units</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td>String</td>
+<td>Exactly <code>"g2pp"</code></td>
+</tr>
+<tr>
+<td><code>alpha1</code>, <code>alpha2</code></td>
+<td>Number per year</td>
+<td>Strictly positive mean reversion speeds</td>
+</tr>
+<tr>
+<td><code>theta1</code>, <code>theta2</code></td>
+<td>Decimal rates</td>
+<td>Long-run factor levels</td>
+</tr>
+<tr>
+<td><code>sigma1</code>, <code>sigma2</code></td>
+<td>Decimal rates per square root of a year</td>
+<td>Nonnegative absolute volatilities</td>
+</tr>
+<tr>
+<td><code>rho</code></td>
+<td>Unitless number</td>
+<td>Correlation strictly between −1 and 1</td>
+</tr>
+<tr>
+<td><code>g10</code>, <code>g20</code></td>
+<td>Decimal rates</td>
+<td>Initial factor levels at time zero</td>
+</tr>
+</tbody>
+</table>
+<h2 id="simulation-settings">Simulation settings</h2>
+<p><code>SimulationConfig.from_json(path)</code> reads <code>simulation</code>. It returns settings. The caller creates a random key and supplies the times to simulate.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>n_paths</code></td>
+<td>Integer</td>
+<td>Positive number of simulated paths</td>
+</tr>
+<tr>
+<td><code>seed</code></td>
+<td>Integer</td>
+<td>From 0 through 4,294,967,295 inclusive</td>
+</tr>
+</tbody>
+</table>
+<h2 id="validation">Validation</h2>
+<p>Each loader checks only its own object. Within that object <strong>every key is required</strong> and extra keys raise <code>ValueError</code>. A missing section or a section that is not a JSON object raises <code>TypeError</code>. Other top-level sections are ignored. Store the curve, dates, trades and credit assumptions separately if you need to replay a calculation.</p>
+<p>See the <a href="walkthrough.html#load-the-market">worked example</a> and the <a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/_json.py">section reader</a>.</p>
+    </article>
+    <footer>
+      <a rel="prev" href="results.html"><small>Previous</small>Risk and margin outputs</a>
+      <a rel="next" href="datasets.html"><small>Next</small>Termination datasets</a>
+    </footer>
+  </main>
+  <nav id="outline" aria-label="On this page">
+    <div class="group">On this page</div>
+    <a href="#model-parameters">Model parameters</a>
+    <a href="#simulation-settings">Simulation settings</a>
+    <a href="#validation">Validation</a>
+  </nav>
+</div>
+<dialog id="finder" aria-label="Search documentation">
+  <div class="search-row">
+    <input type="search" id="query" aria-label="Search by topic, field or API name" placeholder="Search by topic, field or API name" autocomplete="off">
+    <button type="button" id="close">Close</button>
+  </div>
+  <div id="count" role="status"></div>
+  <div id="matches"></div>
+</dialog>
+</body>
+</html>

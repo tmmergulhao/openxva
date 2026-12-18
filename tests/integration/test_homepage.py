@@ -1,11 +1,36 @@
 """Check the static site's links against the checkout without network access."""
 
+import json
+from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / "docs"
+
+
+def test_aad_notebook_matches_rendered_tutorial() -> None:
+    source = ROOT / "output/jupyter-notebook/aad-cva-mva.ipynb"
+    page = (SITE / "reference/aad.html").read_text()
+    assert 'href="reference/aad.html"' in (SITE / "index.html").read_text()
+    assert f'href="{source.name}" download' in page
+    assert (SITE / "reference" / source.name).read_bytes() == source.read_bytes()
+
+    cells = json.loads(source.read_text())["cells"]
+    code = [cell for cell in cells if cell["cell_type"] == "code"]
+    assert code and page.count('class="nb-cell"') == len(code)
+    for number, cell in enumerate(code, 1):
+        assert cell["execution_count"] == number
+        assert escape("".join(cell["source"])) in page
+        assert all(out.get("name") == "stdout" for out in cell["outputs"])
+        result = "".join("".join(out["text"]) for out in cell["outputs"]).rstrip()
+        if result:
+            assert f"<samp>{escape(result)}</samp>" in page
+    for label in ("Bilateral CVA", "Cleared MVA", "Repricing"):
+        assert any(
+            label in "".join(out["text"]) for cell in code for out in cell["outputs"]
+        )
 
 
 class Homepage(HTMLParser):
@@ -23,19 +48,40 @@ class Homepage(HTMLParser):
 
 
 def test_homepage_targets() -> None:
-    page = Homepage()
-    page.feed((SITE / "index.html").read_text(encoding="utf-8"))
-    for link in page.links:
-        url = urlsplit(link)
-        path = unquote(url.path)
-        if url.netloc == "github.com":
-            for kind in ("blob", "tree"):
-                prefix = f"/tmmergulhao/openxva/{kind}/main/"
-                if path.startswith(prefix):
-                    target = ROOT / path.removeprefix(prefix)
-                    assert target.is_file() if kind == "blob" else target.is_dir(), link
-        elif not url.scheme:
-            if path:
-                assert (SITE / path).is_file(), link
-            elif url.fragment:
-                assert url.fragment in page.ids, link
+    pages = {}
+    for file in SITE.rglob("*.html"):
+        page = Homepage()
+        page.feed(file.read_text(encoding="utf-8"))
+        pages[file] = page
+
+    reference = SITE / "reference"
+    for source in (ROOT / "reference/pages").glob("*.md"):
+        assert reference / source.with_suffix(".html").name in pages
+
+    # Search results are links too, even though they are rendered by JavaScript.
+    script = (reference / "lookup.js").read_text(encoding="utf-8")
+    entries = json.loads(script.removeprefix("const sections = ").removesuffix(";\n"))
+    targets = {entry[0] for entry in entries}
+    assert {urlsplit(link).path for link in targets} == {
+        path.name for path in pages if path.parent == reference
+    }
+    pages[reference / "index.html"].links.extend(targets)
+
+    for file, page in pages.items():
+        for link in page.links:
+            url = urlsplit(link)
+            path = unquote(url.path)
+            if url.netloc == "github.com":
+                for kind in ("blob", "tree"):
+                    prefix = f"/tmmergulhao/openxva/{kind}/main/"
+                    if path.startswith(prefix):
+                        target = ROOT / path.removeprefix(prefix)
+                        if kind == "blob":
+                            assert target.is_file(), link
+                        else:
+                            assert target.is_dir(), link
+            elif not url.scheme:
+                target = (file.parent / path).resolve() if path else file
+                assert target.is_relative_to(SITE) and target.is_file(), (file, link)
+                if url.fragment:
+                    assert unquote(url.fragment) in pages[target].ids, (file, link)

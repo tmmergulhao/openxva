@@ -2,6 +2,7 @@
 
 <p align="center">
   <a href="https://tmmergulhao.github.io/openxva/">Homepage</a> ·
+  <a href="reference/README.md">Data guide and API</a> ·
   <a href="#install">Install</a> ·
   <a href="#quick-example">Quick example</a> ·
   <a href="#tutorials-and-guides">Tutorials and guides</a> ·
@@ -124,7 +125,7 @@ See the [unilateral CVA example](examples/unilateral_cva.py) for the full calcul
 
 ## Tutorials and guides
 
-Start with the workflow notebooks:
+Start with the [audit notebook guide](output/jupyter-notebook/tutorials/README.md) for run instructions and checkpoints. The core workflow is:
 
 1. [Trades and pricing](output/jupyter-notebook/tutorials/01-trades-and-pricing.ipynb)
    builds products and values their cash flows on simulated rate paths.
@@ -134,6 +135,13 @@ Start with the workflow notebooks:
    adds credit inputs, CVA attribution and sensitivities.
 4. [Clearing and MVA](output/jupyter-notebook/tutorials/04-ccp-margin-and-mva.ipynb)
    moves a bilateral swap into clearing and reconciles its funding charge.
+5. [Conditional margin](output/jupyter-notebook/tutorials/05-conditional-margin.ipynb)
+   compares pooled and nested loss quantiles and checks pathwise funding.
+
+The research notebooks explore [client orders](output/jupyter-notebook/tutorials/06-client-flow.ipynb)
+and [full terminations](output/jupyter-notebook/tutorials/07-termination-cohorts.ipynb) for CVA.
+A [SIMM-style worked example](output/jupyter-notebook/tutorials/08-simm-style-mva.ipynb)
+illustrates the [proposed bilateral MVA model](docs/mva/README.md) using synthetic inputs.
 
 For focused study, see the [G2++ rates workflow](output/jupyter-notebook/g2pp-rates-workflow.ipynb)
 and [bilateral trade network](output/jupyter-notebook/bilateral-trade-network.ipynb).
