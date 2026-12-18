@@ -2,7 +2,7 @@
 
 **Eight one-hour sessions** cover the rates and credit foundations, the recent trade-network and margin implementation, and the client-flow research examples. Sessions 1–6 form a six-hour path through the pricing-to-MVA workflow. The estimate covers a first audit pass. Record defects or convergence studies separately so they do not consume the review hour.
 
-Use the same rhythm each hour: 10 minutes on conventions, 20 tracing one calculation, 20 reproducing a result, and 10 recording the expected value, observed value and unresolved questions. Run Python and pytest examples from the repository root with 64-bit JAX enabled. The [four walkthrough notebooks](../output/jupyter-notebook/tutorials/) follow the core workflow.
+Use the same rhythm each hour: 10 minutes on conventions, 20 tracing one calculation, 20 reproducing a result, and 10 recording the expected value, observed value and unresolved questions. Run Python and pytest examples from the repository root with 64-bit JAX enabled. Use the [notebook guide](../output/jupyter-notebook/tutorials/README.md) alongside these sessions. Sessions 1–4 use lessons 01–04 and the network walkthrough; sessions 5–6 use lesson 05; sessions 7–8 use lessons 06–07. Lesson 08 previews the [bilateral MVA proposal](mva/README.md) separately.
 
 | Hour | What was developed | Audit exercise and completion check |
 |---|---|---|
