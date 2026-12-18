@@ -8,8 +8,10 @@
   <link rel="stylesheet" href="guide.css">
   <script defer src="lookup.js"></script>
   <script defer src="guide.js"></script>
+  <script defer src="../assets/paths.js"></script>
 </head>
 <body>
+<div class="market guide-paths" aria-hidden="true"><canvas></canvas></div>
 <a href="#content" class="skip">Skip to content</a>
 <header>
   <div class="bar">
@@ -32,6 +34,8 @@
       <div class="group">Getting started</div>
       <a href="index.html" aria-current="page">Overview</a>
       <a href="walkthrough.html">Your first risk calculation</a>
+      <div class="group">Tutorials</div>
+      <a href="aad.html">Fast AAD for CVA and MVA</a>
       <div class="group">Data model</div>
       <a href="markets.html">Markets and scenarios</a>
       <a href="products.html">Products and cash flows</a>
@@ -42,6 +46,7 @@
       <a href="datasets.html">Termination datasets</a>
       <a href="research.html">Flow MVA exports</a>
       <div class="group">Reference</div>
+      <a href="pytrees.html">JAX PyTree catalogue</a>
       <a href="api.html">Python API</a>
     </div>
   </nav>

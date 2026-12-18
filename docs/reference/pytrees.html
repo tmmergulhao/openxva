@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JAX PyTree catalogue · OpenXVA documentation</title>
+  <meta name="description" content="JAX PyTree catalogue in the OpenXVA data guide for quantitative researchers.">
+  <link rel="stylesheet" href="guide.css">
+  <script defer src="lookup.js"></script>
+  <script defer src="guide.js"></script>
+  <script defer src="../assets/paths.js"></script>
+</head>
+<body>
+<div class="market guide-paths" aria-hidden="true"><canvas></canvas></div>
+<a href="#content" class="skip">Skip to content</a>
+<header>
+  <div class="bar">
+    <a class="brand" href="../index.html" aria-label="OpenXVA homepage">
+      <svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><path fill="#61e9ff" d="M0 0h7v5h5v6H6V6H0zm0 22v-6h6v-5h6v6H7v5z"/><path fill="#ff76b7" d="M26 0h-7v5h-5v6h6V6h6zm0 22v-6h-6v-5h-6v6h5v5z"/></svg>
+      OpenXVA
+    </a>
+    <a class="guide-title" href="index.html">Documentation</a>
+    <button id="search" type="button" aria-label="Search documentation" aria-haspopup="dialog" hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <span>Search documentation</span><kbd>/</kbd>
+    </button>
+    <a class="repo" href="https://github.com/tmmergulhao/openxva">GitHub</a>
+  </div>
+</header>
+<div class="layout">
+  <nav aria-label="Documentation" id="chapters">
+    <button type="button" id="menu" aria-expanded="true" aria-controls="links" hidden>Contents<span>JAX PyTree catalogue</span></button>
+    <div id="links">
+      <div class="group">Getting started</div>
+      <a href="index.html">Overview</a>
+      <a href="walkthrough.html">Your first risk calculation</a>
+      <div class="group">Tutorials</div>
+      <a href="aad.html">Fast AAD for CVA and MVA</a>
+      <div class="group">Data model</div>
+      <a href="markets.html">Markets and scenarios</a>
+      <a href="products.html">Products and cash flows</a>
+      <a href="bookings.html">Trades and agreements</a>
+      <a href="results.html">Risk and margin outputs</a>
+      <div class="group">Files</div>
+      <a href="configuration.html">JSON configuration</a>
+      <a href="datasets.html">Termination datasets</a>
+      <a href="research.html">Flow MVA exports</a>
+      <div class="group">Reference</div>
+      <a href="pytrees.html" aria-current="page">JAX PyTree catalogue</a>
+      <a href="api.html">Python API</a>
+    </div>
+  </nav>
+  <main id="content" tabindex="-1">
+    <div class="crumb">Reference <span>/</span> JAX PyTree catalogue</div>
+    <article>
+<h1 id="jax-pytree-catalogue">JAX PyTree catalogue</h1>
+<p>JAX traverses these containers to find numerical leaves. Registration makes the
+container usable by JAX transformations. The pricing function and the selected
+floating-point inputs determine which derivatives can be computed.</p>
+<h2 id="explicit-registrations">Explicit registrations</h2>
+<p>This list is generated from every Python class declaration under
+<code>src/openxva</code>. Each link opens its source definition.</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Module</th>
+<th>Registration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/credit.py#L33">PiecewiseFlatHazardCurve</a></td>
+<td><code>openxva.credit</code></td>
+<td>Custom flattening</td>
+</tr>
+<tr>
+<td><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/credit.py#L108">CreditTerms</a></td>
+<td><code>openxva.credit</code></td>
+<td>Custom flattening</td>
+</tr>
+<tr>
+<td><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/credit.py#L134">CreditData</a></td>
+<td><code>openxva.credit</code></td>
+<td>Custom flattening</td>
+</tr>
+<tr>
+<td><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/credit.py#L222">Counterparty</a></td>
+<td><code>openxva.credit</code></td>
+<td>Dataclass</td>
+</tr>
+<tr>
+<td><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/market/discount_curves.py#L43">PillarCurve</a></td>
+<td><code>openxva.market.discount_curves</code></td>
+<td>Custom flattening</td>
+</tr>
+<tr>
+<td><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/market/discount_curves.py#L134">CallableCurve</a></td>
+<td><code>openxva.market.discount_curves</code></td>
+<td>Custom flattening</td>
+</tr>
+<tr>
+<td><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/market/scenario_curves.py#L17">ScenarioDiscountCurve</a></td>
+<td><code>openxva.market.scenario_curves</code></td>
+<td>Custom flattening</td>
+</tr>
+<tr>
+<td><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/models/g2pp.py#L18">G2ppModel</a></td>
+<td><code>openxva.models.g2pp</code></td>
+<td>Custom flattening</td>
+</tr>
+<tr>
+<td><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/portfolio.py#L14">NettingSet</a></td>
+<td><code>openxva.portfolio</code></td>
+<td>Dataclass</td>
+</tr>
+<tr>
+<td><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/products/rates.py#L59">Schedule</a></td>
+<td><code>openxva.products.rates</code></td>
+<td>Dataclass</td>
+</tr>
+<tr>
+<td><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/products/rates.py#L108">FixedLeg</a></td>
+<td><code>openxva.products.rates</code></td>
+<td>Dataclass</td>
+</tr>
+<tr>
+<td><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/products/rates.py#L142">FloatingLeg</a></td>
+<td><code>openxva.products.rates</code></td>
+<td>Dataclass</td>
+</tr>
+<tr>
+<td><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/products/rates.py#L183">Fixings</a></td>
+<td><code>openxva.products.rates</code></td>
+<td>Dataclass</td>
+</tr>
+<tr>
+<td><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/products/rates.py#L205">InterestRateSwap</a></td>
+<td><code>openxva.products.rates</code></td>
+<td>Dataclass</td>
+</tr>
+<tr>
+<td><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/products/rates.py#L230">ZeroCouponBond</a></td>
+<td><code>openxva.products.rates</code></td>
+<td>Dataclass</td>
+</tr>
+<tr>
+<td><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/products/rates.py#L245">FixedCouponBond</a></td>
+<td><code>openxva.products.rates</code></td>
+<td>Dataclass</td>
+</tr>
+</tbody>
+</table>
+<h2 id="leaves-and-metadata">Leaves and metadata</h2>
+<table>
+<thead>
+<tr>
+<th>Container</th>
+<th>Dynamic leaves</th>
+<th>Static metadata</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PillarCurve</code></td>
+<td>Pillar times, quotes</td>
+<td>Quote type</td>
+</tr>
+<tr>
+<td><code>CallableCurve</code></td>
+<td>Parameter tree</td>
+<td>Discount function</td>
+</tr>
+<tr>
+<td><code>G2ppModel</code></td>
+<td>All nine parameters</td>
+<td>None</td>
+</tr>
+<tr>
+<td><code>ScenarioDiscountCurve</code></td>
+<td>Model, initial curve, valuation time, factors</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Product dataclasses</td>
+<td>All declared fields, recursively</td>
+<td>None</td>
+</tr>
+<tr>
+<td><code>NettingSet</code></td>
+<td>Products in its trade tuple</td>
+<td>None</td>
+</tr>
+<tr>
+<td><code>PiecewiseFlatHazardCurve</code></td>
+<td>Pillar times, hazard rates</td>
+<td>None</td>
+</tr>
+<tr>
+<td><code>CreditTerms</code></td>
+<td>Curve, recovery</td>
+<td>None</td>
+</tr>
+<tr>
+<td><code>CreditData</code></td>
+<td>Pillar times, values, recovery</td>
+<td>As-of date, input type</td>
+</tr>
+<tr>
+<td><code>Counterparty</code></td>
+<td>Credit curve, recovery, netting sets</td>
+<td>Identifier</td>
+</tr>
+</tbody>
+</table>
+<p>Schedules, directions, Boolean fixing masks and integer indices can be dynamic
+leaves without being useful differentiation targets. Keep event dates and masks
+fixed when computing financial Greeks. Derivative trees preserve the input
+structure but their numbers need not satisfy the original financial constraints.
+Custom unflattening in the curve, model and credit classes accommodates that.
+Some registered product dataclasses validate reconstructed gradient fields and
+can reject them. Select individual floating-point product fields through a
+wrapper when this occurs.</p>
+<h2 id="namedtuple-containers">NamedTuple containers</h2>
+<p>JAX recognises these automatically. Their strings, optional values and indices
+still require care when selecting inputs for transformations.</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Module</th>
+<th>Registration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/cva.py#L20">CvaResult</a></td>
+<td><code>openxva.cva</code></td>
+<td>NamedTuple</td>
+</tr>
+<tr>
+<td><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/network/margin.py#L17">ClearedMargin</a></td>
+<td><code>openxva.network.margin</code></td>
+<td>NamedTuple</td>
+</tr>
+<tr>
+<td><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/network/risk.py#L58">RiskKey</a></td>
+<td><code>openxva.network.risk</code></td>
+<td>NamedTuple</td>
+</tr>
+<tr>
+<td><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/network/risk.py#L65">DirectionalRisk</a></td>
+<td><code>openxva.network.risk</code></td>
+<td>NamedTuple</td>
+</tr>
+<tr>
+<td><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/network/risk.py#L70">ParticipantXVA</a></td>
+<td><code>openxva.network.risk</code></td>
+<td>NamedTuple</td>
+</tr>
+<tr>
+<td><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/network/risk.py#L85">NetworkRisk</a></td>
+<td><code>openxva.network.risk</code></td>
+<td>NamedTuple</td>
+</tr>
+<tr>
+<td><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/risk.py#L20">ExposureProfile</a></td>
+<td><code>openxva.risk</code></td>
+<td>NamedTuple</td>
+</tr>
+<tr>
+<td><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/simulation/grids.py#L15">SimulationGrid</a></td>
+<td><code>openxva.simulation.grids</code></td>
+<td>NamedTuple</td>
+</tr>
+<tr>
+<td><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/simulation/results.py#L8">SimulationResult</a></td>
+<td><code>openxva.simulation.results</code></td>
+<td>NamedTuple</td>
+</tr>
+</tbody>
+</table>
+<p><code>Participant</code>, <code>Trade</code>, <code>TradeNetwork</code>, <code>BilateralAgreement</code>,
+<code>ClearedAgreement</code>, <code>CCPMarginPolicy</code> and <code>SimulationConfig</code> are ordinary
+dataclasses without PyTree registration. Keep booking and validation outside the
+compiled numerical kernel.</p>
+<h2 id="select-what-to-differentiate">Select what to differentiate</h2>
+<p>Use <code>jax.value_and_grad</code> for one scalar objective and <code>jax.jacrev</code> for
+separate output sensitivities. A custom curve function must itself use
+JAX-compatible operations. Registration alone does not make arbitrary Python
+code differentiable.</p>
+<p><a href="aad.html">Run the CVA and MVA tutorial</a>.</p>
+    </article>
+    <footer>
+      <a rel="prev" href="research.html"><small>Previous</small>Flow MVA exports</a>
+      <a rel="next" href="api.html"><small>Next</small>Python API</a>
+    </footer>
+  </main>
+  <nav id="outline" aria-label="On this page">
+    <div class="group">On this page</div>
+    <a href="#explicit-registrations">Explicit registrations</a>
+    <a href="#leaves-and-metadata">Leaves and metadata</a>
+    <a href="#namedtuple-containers">NamedTuple containers</a>
+    <a href="#select-what-to-differentiate">Select what to differentiate</a>
+  </nav>
+</div>
+<dialog id="finder" aria-label="Search documentation">
+  <div class="search-row">
+    <input type="search" id="query" aria-label="Search by topic, field or API name" placeholder="Search by topic, field or API name" autocomplete="off">
+    <button type="button" id="close">Close</button>
+  </div>
+  <div id="count" role="status"></div>
+  <div id="matches"></div>
+</dialog>
+</body>
+</html>

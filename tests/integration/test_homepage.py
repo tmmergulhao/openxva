@@ -1,12 +1,36 @@
 """Check the static site's links against the checkout without network access."""
 
 import json
+from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / "docs"
+
+
+def test_aad_notebook_matches_rendered_tutorial() -> None:
+    source = ROOT / "output/jupyter-notebook/aad-cva-mva.ipynb"
+    page = (SITE / "reference/aad.html").read_text()
+    assert 'href="reference/aad.html"' in (SITE / "index.html").read_text()
+    assert f'href="{source.name}" download' in page
+    assert (SITE / "reference" / source.name).read_bytes() == source.read_bytes()
+
+    cells = json.loads(source.read_text())["cells"]
+    code = [cell for cell in cells if cell["cell_type"] == "code"]
+    assert code and page.count('class="nb-cell"') == len(code)
+    for number, cell in enumerate(code, 1):
+        assert cell["execution_count"] == number
+        assert escape("".join(cell["source"])) in page
+        assert all(out.get("name") == "stdout" for out in cell["outputs"])
+        result = "".join("".join(out["text"]) for out in cell["outputs"]).rstrip()
+        if result:
+            assert f"<samp>{escape(result)}</samp>" in page
+    for label in ("Bilateral CVA", "Cleared MVA", "Repricing"):
+        assert any(
+            label in "".join(out["text"]) for cell in code for out in cell["outputs"]
+        )
 
 
 class Homepage(HTMLParser):

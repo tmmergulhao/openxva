@@ -5,6 +5,7 @@ Open `docs/reference/index.html` in a browser from a local checkout. The generat
 ## Read on GitHub
 
 - [Run a first risk calculation](pages/walkthrough.md) and inspect the [JSON parameters](../examples/g2pp_parameters.json).
+- [Differentiate CVA and MVA in an executed notebook](../output/jupyter-notebook/aad-cva-mva.ipynb) and inspect the [complete PyTree catalogue](pages/pytrees.md).
 - Follow [market scenarios](pages/markets.md), [products](pages/products.md) and [bookings](pages/bookings.md) into [risk and margin results](pages/results.md).
 - Check the [termination datasets](pages/datasets.md) and [optional flow MVA exports](pages/research.md).
 
@@ -18,6 +19,8 @@ uv run --locked pytest -q tests/integration/test_homepage.py
 ```
 
 The [build hook](catalogue.py) reads the JSON example, extracts records and signatures from `src/openxva` using the Python syntax tree and indexes each page for search. Rebuild after changing a public declaration, an example input or a guide. Review the generated changes alongside their sources. The build needs neither a JAX runtime nor the local research files.
+
+Edit the AAD tutorial in `output/jupyter-notebook/aad-cva-mva.ipynb`. Restart the kernel, run all cells in order and save before rebuilding. The page displays the saved Python cells and standard output. The download is a copy of the same notebook.
 
 To preview the complete website, including the original homepage, serve the generated files locally.
 

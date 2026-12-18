@@ -1,5 +1,53 @@
 const sections = [
   [
+    "aad.html#fast-aad-for-cva-and-mva",
+    "Fast AAD for CVA and MVA",
+    "Fast AAD for CVA and MVA",
+    "How much does a one-basis-point rate move change the combined cost of credit and margin? Use adjoint algorithmic differentiation (AAD) to price two positions, split their sensitivities and check the answer by repricing. Download notebook (.ipynb) Jump to results PyTree catalogue"
+  ],
+  [
+    "aad.html#set-up-the-two-accounts",
+    "Fast AAD for CVA and MVA",
+    "Set up the two accounts",
+    "A bilateral account holds a one-year USD 1 million zero-coupon bond. A separate cleared account holds an identical bond. The first generates CVA, the second generates MVA. Both share the same market paths and the same notional parameter. Run the cells in order with Python 3.12 and OpenXVA installed. Use 64-bit arithmetic for the numerical checks. In [1] from dataclasses import replace from time import perf_counter import jax import jax.numpy as jnp import numpy as np from openxva.credit import CreditTerms, PiecewiseFlatHazardCurve from openxva.market import PillarCurve from openxva.models import ( G2ppModel, g2pp_discount_factor, g2pp_path_discounts, simulate, ) from openxva.products import ZeroCouponBond from openxva.simulation import SimulationGrid jax.config.update(\"jax_enable_x64\", True) Keep the event grid and random key fixed. Sample exposure at each quarter\u2019s midpoint and measure losses over the next 10 business days. All four windows end before redemption. In [2] edges = np.linspace(0.0, 1.0, 5) mid = (edges[:-1] + edges[1:]) / 2 end = mid + 10 / 252 times = np.unique(np.r_[np.linspace(0.0, 1.0, 25), mid, end]) grid = SimulationGrid(jnp.array(times), jnp.arange(len(times)), ()) start_index = np.searchsorted(times, mid) end_index = np.searchsorted(times, end) key = jax.random.key(17) curve = PillarCurve([0.5, 1.0], [0.03, 0.032], \"zero_rate\") model = G2ppModel(0.1, 0.3, 0.0, 0.0, 0.01, 0.008, -0.3, 0.0, 0.0) credit = CreditTerms(PiecewiseFlatHazardCurve([1.0], [0.02]), 0.4) bond = ZeroCouponBond(1_000_000.0, 1.0) inputs = (curve, model, credit, bond.notional, 0.015) print(\"Exposure dates (years)\", mid) print(\"Window ends (years)\", end.round(4)) Output Exposure dates (years) [0.125 0.375 0.625 0.875] Window ends (years) [0.1647 0.4147 0.6647 0.9147]"
+  ],
+  [
+    "aad.html#price-credit-and-margin",
+    "Fast AAD for CVA and MVA",
+    "Price credit and margin",
+    "Simulate 2,048 risk-neutral G2++ paths. The bond stays positive before maturity, so its discounted value gives discounted positive exposure directly. For each quarter, multiply its mean by the default probability and loss given default. For the cleared bond, bring the end value back to the window start and subtract it from the current value. Pool those losses across paths at each date. Fund the positive part of the 99th percentile at 150 bp per year. This example assumes fixed inventory and pooled VaR margin. It excludes future trade flow and SIMM. In [3] def charges(curve, model, credit, notional, funding): \"\"\"Return [CVA, MVA] in USD on shared risk-neutral paths.\"\"\" paths = simulate(model, grid.times, 2048, key) def path_values(factors): prices = jax.vmap( lambda t, state: g2pp_discount_factor(model, curve, t, bond.maturity, state) )(grid.times, factors) return jnp.where(grid.times < bond.maturity, notional * prices, 0.0) values = jax.vmap(path_values)(paths.factors) discounts = g2pp_path_discounts(model, curve, paths) discounted_ee = (discounts[:, start_index] * values[:, start_index]).mean(0) pd = credit.curve.default_probability(edges[:-1], edges[1:]) cva = ((1 - credit.recovery) * pd * discounted_ee).sum() # Every margin window ends before maturity, so no payment occurs within it. future = discounts[:, end_index] * values[:, end_index] loss = values[:, start_index] - future / discounts[:, start_index] im = jnp.maximum(0, jnp.quantile(loss, 0.99, axis=0)) mva = funding * jnp.sum(jnp.diff(edges) * discounts[:, start_index].mean(0) * im) return jnp.stack((cva, mva))"
+  ],
+  [
+    "aad.html#compute-the-charges-and-gradient",
+    "Fast AAD for CVA and MVA",
+    "Compute the charges and gradient",
+    "Return a scalar total for reverse mode and keep both components with has_aux=True . One call to the compiled function gives the charges and all five input gradients. The first call includes compilation. In [4] def total(curve, model, credit, notional, funding): amounts = charges(curve, model, credit, notional, funding) return amounts.sum(), amounts aad = jax.jit(jax.value_and_grad(total, argnums=(0, 1, 2, 3, 4), has_aux=True)) result = jax.block_until_ready(aad(*inputs)) (value, amounts), (dc, dm, dh, db, df) = result print(f\"Bilateral CVA {amounts[0]:>12,.2f} USD\") print(f\"Cleared MVA {amounts[1]:>12,.2f} USD\") print(f\"Total cost {value:>12,.2f} USD\") Output Bilateral CVA 11,507.15 USD Cleared MVA 34.40 USD Total cost 11,541.56 USD"
+  ],
+  [
+    "aad.html#read-the-sensitivities",
+    "Fast AAD for CVA and MVA",
+    "Read the sensitivities",
+    "JAX returns the curve, model and credit gradients in the same PyTree structures as their inputs. Select a field such as dm.sigma1 . For decimal rates, multiply by 1e-4 to report the local change in USD per basis point. A positive number means the charge rises. To vary just one product field, pass bond.notional as a scalar. This keeps maturity and all event dates fixed and avoids reconstructing a validated product from derivative values. In [5] bp = 1e-4 for name, derivative in [ (\"6M zero rate\", dc.quotes[0]), (\"1Y zero rate\", dc.quotes[1]), (\"G2++ sigma1\", dm.sigma1), (\"Default intensity\", dh.curve.hazard_rates[0]), (\"Funding spread\", df), ]: print(f\"{name:<19} {float(derivative * bp):+z11.5f} USD/bp\") print(f\"Both notionals +1k {float(db * 1000):>+11.5f} USD\") Output 6M zero rate +0.00000 USD/bp 1Y zero rate -1.15416 USD/bp G2++ sigma1 +0.28934 USD/bp Default intensity +56.96233 USD/bp Funding spread +0.22935 USD/bp Both notionals +1k +11.54156 USD"
+  ],
+  [
+    "aad.html#separate-cva-from-mva",
+    "Fast AAD for CVA and MVA",
+    "Separate CVA from MVA",
+    "Which charge explains the one-year rate sensitivity? Use jacrev on the two outputs. Rows represent charges and columns represent zero-rate pillars. Each column should sum to the total gradient above. In [6] jacobian = jax.jit(jax.jacrev(charges, argnums=0))(*inputs) by_rate = np.asarray(jacobian.quotes) * bp np.testing.assert_allclose(by_rate.sum(axis=0), dc.quotes * bp, atol=1e-10) print(\"USD/bp 6M 1Y\") for name, row in zip((\"CVA\", \"MVA\"), by_rate): print(f\"{name:5} {float(row[0]):z12.6f} {float(row[1]):z12.6f}\") Output USD/bp 6M 1Y CVA 0.000000 -1.150715 MVA 0.000000 -0.003440 The six-month entries are zero to numerical precision. In this single-payment example, discounting to the observation date and then to redemption cancels the intermediate curve factor. The one-year rate drives both charges. These derivatives refer to zero rates supplied directly to the curve. A sensitivity to a swap calibration quote would also require differentiating the curve construction."
+  ],
+  [
+    "aad.html#check-by-repricing",
+    "Fast AAD for CVA and MVA",
+    "Check by repricing",
+    "Reuse the random key for both sides of each central difference. The total scales linearly with the common notional, and only MVA scales with funding. Check both identities as well. In [7] price = jax.jit(lambda c: total(c, *inputs[1:])[0]) print(\"USD/bp AAD Repricing\") for i, tenor in enumerate((\"6M\", \"1Y\")): bump = jnp.zeros(2).at[i].set(1e-6) up = price(replace(curve, quotes=curve.quotes + bump)) down = price(replace(curve, quotes=curve.quotes - bump)) fd = (up - down) / 2e-6 np.testing.assert_allclose(fd, dc.quotes[i], rtol=1e-4, atol=0.01) print(f\"{tenor:5} {float(dc.quotes[i] * bp):z14.6f} {float(fd * bp):z12.6f}\") np.testing.assert_allclose(db, value / bond.notional, rtol=1e-9) np.testing.assert_allclose(df, amounts[1] / inputs[-1], rtol=1e-9) print(\"Notional and funding checks passed.\") Output USD/bp AAD Repricing 6M 0.000000 0.000000 1Y -1.154156 -1.154156 Notional and funding checks passed. Try a volatility bump. Will two bump sizes give the same answer? Compare the local AAD result with a central difference at each scale. Change only the first factor volatility. In [8] def shifted_cost(shift): shifted = replace(model, sigma1=model.sigma1 + shift) return total(curve, shifted, *inputs[2:])[0] print(f\"AAD {dm.sigma1 * bp:.6f} USD/bp\") for h in (1e-6, 1e-8): fd = (shifted_cost(h) - shifted_cost(-h)) / (2 * h) print(f\"Reprice at {h:.0e} {fd * bp:.6f} USD/bp\") np.testing.assert_allclose(fd, dm.sigma1, rtol=1e-4) Output AAD 0.289338 USD/bp Reprice at 1e-06 0.282479 USD/bp Reprice at 1e-08 0.289338 USD/bp The smaller bump tracks AAD on these paths. A larger move can change which paths determine the empirical quantile. This checks a local derivative of one simulation. Repeat with other seeds and path counts before drawing conclusions about the stability of the MVA sensitivity."
+  ],
+  [
+    "aad.html#time-a-warm-run",
+    "Fast AAD for CVA and MVA",
+    "Time a warm run",
+    "Reuse the compiled function with unchanged input shapes and types. Wait for JAX to finish each call. This measures the combined value and gradient on one device, excluding compilation and the separate Jacobian. Your timing will vary. In [9] repeats = 10 start = perf_counter() for _ in range(repeats): jax.block_until_ready(aad(*inputs)) elapsed = perf_counter() - start print(f\"Warm value and gradient {1000 * elapsed / repeats:.2f} ms/call\") print(f\"{repeats} calls on {jax.default_backend().upper()}\") Output Warm value and gradient 9.69 ms/call 10 calls on CPU To differentiate another input, expose its floating-point leaves to a numerical function and select the argument with argnums . Keep booking logic, grid construction and NumPy validation outside the compiled function. Registration alone does not make dates, masks or the entire network_risk workflow differentiable. See the PyTree catalogue for registered inputs and the JAX guide to automatic differentiation for more on reverse mode."
+  ],
+  [
     "api.html#python-api",
     "Python API",
     "Python API",
@@ -592,6 +640,36 @@ const sections = [
     "Products and cash flows",
     "Valuation arrays",
     "present_value multiplies signed cash amounts by their corresponding discount factors and sums over the final axis. Keep payment dates on that axis and paths or other batch dimensions ahead of it. The caller aligns dates. See the product declarations \u00b7 Inspect a swap in the pricing tutorial"
+  ],
+  [
+    "pytrees.html#jax-pytree-catalogue",
+    "JAX PyTree catalogue",
+    "JAX PyTree catalogue",
+    "JAX traverses these containers to find numerical leaves. Registration makes the container usable by JAX transformations. The pricing function and the selected floating-point inputs determine which derivatives can be computed."
+  ],
+  [
+    "pytrees.html#explicit-registrations",
+    "JAX PyTree catalogue",
+    "Explicit registrations",
+    "This list is generated from every Python class declaration under src/openxva . Each link opens its source definition. Class Module Registration PiecewiseFlatHazardCurve openxva.credit Custom flattening CreditTerms openxva.credit Custom flattening CreditData openxva.credit Custom flattening Counterparty openxva.credit Dataclass PillarCurve openxva.market.discount_curves Custom flattening CallableCurve openxva.market.discount_curves Custom flattening ScenarioDiscountCurve openxva.market.scenario_curves Custom flattening G2ppModel openxva.models.g2pp Custom flattening NettingSet openxva.portfolio Dataclass Schedule openxva.products.rates Dataclass FixedLeg openxva.products.rates Dataclass FloatingLeg openxva.products.rates Dataclass Fixings openxva.products.rates Dataclass InterestRateSwap openxva.products.rates Dataclass ZeroCouponBond openxva.products.rates Dataclass FixedCouponBond openxva.products.rates Dataclass"
+  ],
+  [
+    "pytrees.html#leaves-and-metadata",
+    "JAX PyTree catalogue",
+    "Leaves and metadata",
+    "Container Dynamic leaves Static metadata PillarCurve Pillar times, quotes Quote type CallableCurve Parameter tree Discount function G2ppModel All nine parameters None ScenarioDiscountCurve Model, initial curve, valuation time, factors None Product dataclasses All declared fields, recursively None NettingSet Products in its trade tuple None PiecewiseFlatHazardCurve Pillar times, hazard rates None CreditTerms Curve, recovery None CreditData Pillar times, values, recovery As-of date, input type Counterparty Credit curve, recovery, netting sets Identifier Schedules, directions, Boolean fixing masks and integer indices can be dynamic leaves without being useful differentiation targets. Keep event dates and masks fixed when computing financial Greeks. Derivative trees preserve the input structure but their numbers need not satisfy the original financial constraints. Custom unflattening in the curve, model and credit classes accommodates that. Some registered product dataclasses validate reconstructed gradient fields and can reject them. Select individual floating-point product fields through a wrapper when this occurs."
+  ],
+  [
+    "pytrees.html#namedtuple-containers",
+    "JAX PyTree catalogue",
+    "NamedTuple containers",
+    "JAX recognises these automatically. Their strings, optional values and indices still require care when selecting inputs for transformations. Class Module Registration CvaResult openxva.cva NamedTuple ClearedMargin openxva.network.margin NamedTuple RiskKey openxva.network.risk NamedTuple DirectionalRisk openxva.network.risk NamedTuple ParticipantXVA openxva.network.risk NamedTuple NetworkRisk openxva.network.risk NamedTuple ExposureProfile openxva.risk NamedTuple SimulationGrid openxva.simulation.grids NamedTuple SimulationResult openxva.simulation.results NamedTuple Participant , Trade , TradeNetwork , BilateralAgreement , ClearedAgreement , CCPMarginPolicy and SimulationConfig are ordinary dataclasses without PyTree registration. Keep booking and validation outside the compiled numerical kernel."
+  ],
+  [
+    "pytrees.html#select-what-to-differentiate",
+    "JAX PyTree catalogue",
+    "Select what to differentiate",
+    "Use jax.value_and_grad for one scalar objective and jax.jacrev for separate output sensitivities. A custom curve function must itself use JAX-compatible operations. Registration alone does not make arbitrary Python code differentiable. Run the CVA and MVA tutorial ."
   ],
   [
     "research.html#flow-mva-exports",

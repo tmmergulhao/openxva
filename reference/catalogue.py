@@ -3,11 +3,14 @@
 import ast
 import json
 import re
-from html import unescape
+from html import escape, unescape
 from pathlib import Path
+
+from mkdocs.structure.files import File
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src/openxva"
+AAD = ROOT / "output/jupyter-notebook/aad-cva-mva.ipynb"
 REPO = "https://github.com/tmmergulhao/openxva/blob/main/"
 
 
@@ -86,7 +89,74 @@ def api_markdown() -> str:
     return "\n\n".join(sections)
 
 
+def on_files(files, *, config, **kwargs):
+    """Serve the executed notebook alongside its HTML rendering."""
+    files.append(File.generated(config, AAD.name, abs_src_path=str(AAD)))
+    return files
+
+
+def aad_markdown(markdown: str) -> str:
+    """Render the saved Python cells and their plain stdout without running JAX."""
+    intro, *cells = json.loads(AAD.read_text())["cells"]
+    blocks = []
+    count = 0
+    for cell in cells:
+        source = "".join(cell["source"])
+        if cell["cell_type"] == "markdown":
+            blocks.append(source)
+            continue
+        count += 1
+        if cell["cell_type"] != "code" or cell["execution_count"] != count:
+            raise ValueError(f"Restart and run all cells in {AAD.name}")
+        outputs = []
+        for output in cell["outputs"]:
+            if output["output_type"] != "stream" or output["name"] != "stdout":
+                raise ValueError(f"Unexpected output in {AAD.name} cell {count}")
+            outputs.extend(output["text"])
+        result = "".join(outputs).rstrip()
+        block = (
+            f'<div class="nb-cell"><div class="nb-input">'
+            f'<span class="nb-prompt">In [{count}]</span>'
+            f'<pre><code class="language-python">{escape(source)}</code></pre></div>'
+        )
+        if result:
+            block += (
+                '<div class="nb-result"><span class="nb-prompt">Output</span>'
+                f"<pre><samp>{escape(result)}</samp></pre></div>"
+            )
+        blocks.append(block + "</div>")
+    return markdown.replace("<!-- intro -->", "".join(intro["source"])).replace(
+        "<!-- cells -->", "\n\n".join(blocks)
+    )
+
+
 def on_page_markdown(markdown: str, *, page, **kwargs) -> str:
+    if page.file.src_uri == "aad.md":
+        return aad_markdown(markdown)
+    if page.file.src_uri == "pytrees.md":
+        rows = []
+        tuples = []
+        for path in sorted(SOURCE.rglob("*.py")):
+            module = "openxva." + ".".join(
+                path.relative_to(SOURCE).with_suffix("").parts
+            )
+            for node in ast.parse(path.read_text()).body:
+                if not isinstance(node, ast.ClassDef):
+                    continue
+                decorators = [ast.unparse(d) for d in node.decorator_list]
+                link = f"[{node.name}]({REPO}{path.relative_to(ROOT)}#L{node.lineno})"
+                if any("register_" in d for d in decorators):
+                    kind = (
+                        "Custom flattening"
+                        if any("pytree_node" in d for d in decorators)
+                        else "Dataclass"
+                    )
+                    rows.append(f"| {link} | `{module}` | {kind} |")
+                if any(ast.unparse(base) == "NamedTuple" for base in node.bases):
+                    tuples.append(f"| {link} | `{module}` | NamedTuple |")
+        return markdown.replace("<!-- registrations -->", "\n".join(rows)).replace(
+            "<!-- namedtuples -->", "\n".join(tuples)
+        )
     if page.file.src_uri == "api.md":
         return markdown.replace("<!-- api -->", api_markdown())
     if page.file.src_uri == "configuration.md":

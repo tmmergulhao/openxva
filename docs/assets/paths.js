@@ -1,8 +1,8 @@
-// Simulated Brownian paths for the homepage illustration.
+// Simulated Brownian paths for the homepage and documentation.
 (() => {
   const stage = document.querySelector('.market')
+  const guide = stage.classList.contains('guide-paths')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-  const face = new Path2D(stage.querySelector('clipPath path').getAttribute('d'))
 
   function normal() {
     return Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random())
@@ -62,16 +62,26 @@
     const tick = duration / count
     const stepSigma = .044 * h * Math.sqrt(tick)
     const advance = value => value + stepSigma * normal()
-    const center = h * .52
     const ink = ctx.createLinearGradient(0, 0, w, 0)
-    ink.addColorStop(0, '#61e9ffd0')
-    ink.addColorStop(.3, '#61e9ffad')
-    ink.addColorStop(.7, '#ff76b7bc')
-    ink.addColorStop(1, '#ff76b7')
-    return Array.from({length: 12}, (_, i) => {
-      const start = center + h * .045 * (i - 5.5)
+    if (guide) {
+      // Fade the strokes behind the reading column without a full-screen CSS mask.
+      const edge = w <= 800 ? .13 : .29
+      const text = w <= 800 ? .13 : .116
+      ink.addColorStop(0, `rgba(0,134,157,${edge})`)
+      ink.addColorStop(.3, `rgba(62,127,172,${text})`)
+      ink.addColorStop(w <= 1160 ? .9 : .72, `rgba(148,100,158,${text})`)
+      ink.addColorStop(1, `rgba(206,71,127,${w <= 1160 ? .13 : edge})`)
+    } else {
+      ink.addColorStop(0, '#61e9ffd0')
+      ink.addColorStop(.3, '#61e9ffad')
+      ink.addColorStop(.7, '#ff76b7bc')
+      ink.addColorStop(1, '#ff76b7')
+    }
+    const runs = guide ? 16 : 12
+    return Array.from({length: runs}, (_, i) => {
+      const start = guide ? h * (i + .5) / runs : h * (.52 + .045 * (i - 5.5))
       // Stagger the leading points so some paths have already emerged on the right.
-      const age = ((i * 5) % 12 + .55) / 9
+      const age = ((i * 5) % runs + .55) / (runs * .75)
       return trace(0, start, w, ink, i % 4 === 1 ? 1.5 : 1, age, count, tick, advance, duration / 3 - 1.6)
     })
   }
@@ -80,7 +90,11 @@
     const inside = canvas.classList.contains('inside')
     const {width, height} = canvas.getBoundingClientRect()
     if (!width || !height) return null
-    const ratio = Math.min(devicePixelRatio, 2)
+    // Keep small HiDPI canvases sharp and limit supersampling on large screens.
+    let ratio = Math.min(devicePixelRatio, 2)
+    if (guide && ratio > 1) {
+      ratio = Math.min(ratio, Math.max(1, Math.sqrt(6_000_000 / (width * height))))
+    }
     canvas.width = Math.round(width * ratio)
     canvas.height = Math.round(height * ratio)
     const ctx = canvas.getContext('2d')
@@ -92,7 +106,7 @@
     if (inside) {
       // Match the two translated groups in the logo SVG.
       ctx.translate(11, 44)
-      ctx.clip(face)
+      ctx.clip(new Path2D(stage.querySelector('clipPath path').getAttribute('d')))
       for (let i = 0; i < 9; i++) {
         paths.push(trace(160, -5 + 6.5 * i, 199,
           i % 3 === 0 ? '#36114573' : '#ffffff94', .72, ((i * 5) % 9 + .8) / 9,
@@ -109,10 +123,10 @@
 
   let panels = [], visible = false, previous = 0, request
   function animate(time) {
-    // Don't replay missed samples when the tab or hero was out of view.
+    // Follow the display refresh rate. Elapsed time controls speed, not frame count.
     const elapsed = previous ? Math.min((time - previous) / 1000, .1) : 0
     previous = time
-    for (const draw of panels) draw(elapsed)
+    for (const draw of panels) draw(guide ? elapsed * .55 : elapsed)
     request = requestAnimationFrame(animate)
   }
   function sync() {

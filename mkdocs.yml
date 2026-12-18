@@ -18,6 +18,8 @@ nav:
   - Getting started:
       - Overview: index.md
       - Your first risk calculation: walkthrough.md
+  - Tutorials:
+      - Fast AAD for CVA and MVA: aad.md
   - Data model:
       - Markets and scenarios: markets.md
       - Products and cash flows: products.md
@@ -28,4 +30,5 @@ nav:
       - Termination datasets: datasets.md
       - Flow MVA exports: research.md
   - Reference:
+      - JAX PyTree catalogue: pytrees.md
       - Python API: api.md
