@@ -2,6 +2,7 @@
 
 <p align="center">
   <a href="https://tmmergulhao.github.io/openxva/">Homepage</a> ·
+  <a href="reference/README.md">Data guide and API</a> ·
   <a href="#install">Install</a> ·
   <a href="#quick-example">Quick example</a> ·
   <a href="#tutorials-and-guides">Tutorials and guides</a> ·

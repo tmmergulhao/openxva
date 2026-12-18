@@ -1,0 +1,31 @@
+site_name: OpenXVA documentation
+docs_dir: reference/pages
+site_dir: docs/reference
+use_directory_urls: false
+strict: true
+theme:
+  name: null
+  custom_dir: reference/theme
+plugins: []
+hooks:
+  - reference/catalogue.py
+markdown_extensions:
+  - tables
+  - fenced_code
+  - toc:
+      permalink: false
+nav:
+  - Getting started:
+      - Overview: index.md
+      - Your first risk calculation: walkthrough.md
+  - Data model:
+      - Markets and scenarios: markets.md
+      - Products and cash flows: products.md
+      - Trades and agreements: bookings.md
+      - Risk and margin outputs: results.md
+  - Files:
+      - JSON configuration: configuration.md
+      - Termination datasets: datasets.md
+      - Flow MVA exports: research.md
+  - Reference:
+      - Python API: api.md

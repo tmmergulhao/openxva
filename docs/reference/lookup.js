@@ -1,0 +1,686 @@
+const sections = [
+  [
+    "api.html#python-api",
+    "Python API",
+    "Python API",
+    "Look up a record to see its declared fields in order, or a function to check its arguments and return type. Each module heading gives the import path. Source links open the definition on GitHub. The index reads the package declarations at build time. It omits private helpers and JAX tree plumbing. RatesTrade is the union of InterestRateSwap , ZeroCouponBond and FixedCouponBond . CreditTerms is also available from openxva.network ."
+  ],
+  [
+    "api.html#openxvacredit",
+    "Python API",
+    "openxva.credit",
+    ""
+  ],
+  [
+    "api.html#build_credit_terms",
+    "Python API",
+    "build_credit_terms",
+    "Source build_credit_terms(data: CreditData) -> CreditTerms"
+  ],
+  [
+    "api.html#counterparty",
+    "Python API",
+    "Counterparty",
+    "Source identifier: str = field(metadata={'static': True}) credit_curve: CreditCurve recovery_rate: ArrayLike netting_sets: tuple[NettingSet, ...]"
+  ],
+  [
+    "api.html#creditcurve",
+    "Python API",
+    "CreditCurve",
+    "Source survival_probability(self, time: ArrayLike) -> Array default_probability(self, start: ArrayLike, end: ArrayLike) -> Array"
+  ],
+  [
+    "api.html#creditdata",
+    "Python API",
+    "CreditData",
+    "Source as_of: date pillar_times: ArrayLike values: ArrayLike input_type: Literal['hazard_rates', 'survival_probabilities'] recovery: ArrayLike from_hazard_rates(cls, *, as_of: date, pillar_times: ArrayLike, hazard_rates: ArrayLike, recovery: ArrayLike) -> Self from_survival_probabilities(cls, *, as_of: date, pillar_times: ArrayLike, probabilities: ArrayLike, recovery: ArrayLike) -> Self"
+  ],
+  [
+    "api.html#creditterms",
+    "Python API",
+    "CreditTerms",
+    "Source curve: CreditCurve recovery: ArrayLike"
+  ],
+  [
+    "api.html#piecewiseflathazardcurve",
+    "Python API",
+    "PiecewiseFlatHazardCurve",
+    "Source pillar_times: ArrayLike hazard_rates: ArrayLike from_survival_probabilities(cls, pillar_times: ArrayLike, probabilities: ArrayLike) -> Self survival_probability(self, time: ArrayLike) -> Array default_probability(self, start: ArrayLike, end: ArrayLike) -> Array"
+  ],
+  [
+    "api.html#openxvacva",
+    "Python API",
+    "openxva.cva",
+    ""
+  ],
+  [
+    "api.html#cvaresult",
+    "Python API",
+    "CvaResult",
+    "Source interval_times: Array contributions: dict[str, Array] totals: dict[str, Array] # property"
+  ],
+  [
+    "api.html#unilateral_cva",
+    "Python API",
+    "unilateral_cva",
+    "Source unilateral_cva(counterparties: Sequence[Counterparty], model: G2ppModel, initial_curve: DiscountCurve, integration_dates: ArrayLike, *, n_paths: int, key: Array, max_simulation_step: float) -> CvaResult"
+  ],
+  [
+    "api.html#openxvamarket",
+    "Python API",
+    "openxva.market",
+    ""
+  ],
+  [
+    "api.html#callablecurve",
+    "Python API",
+    "CallableCurve",
+    "Source parameters: Any discount_fn: Callable[[Any, ArrayLike], ArrayLike] discount(self, maturity: ArrayLike) -> Array"
+  ],
+  [
+    "api.html#discountcurve",
+    "Python API",
+    "DiscountCurve",
+    "Source discount(self, maturity: ArrayLike) -> Array"
+  ],
+  [
+    "api.html#flat_discount_factor",
+    "Python API",
+    "flat_discount_factor",
+    "Source flat_discount_factor(rate: ArrayLike, maturity: ArrayLike) -> Array"
+  ],
+  [
+    "api.html#pillarcurve",
+    "Python API",
+    "PillarCurve",
+    "Source pillar_times: Array quotes: Array quote_type: str = 'discount_factor' discount(self, maturity: ArrayLike) -> Array"
+  ],
+  [
+    "api.html#scenariodiscountcurve",
+    "Python API",
+    "ScenarioDiscountCurve",
+    "Source model: G2ppModel initial_curve: Any valuation_time: ArrayLike factors: ArrayLike discount(self, maturity: ArrayLike) -> Array"
+  ],
+  [
+    "api.html#openxvamodels",
+    "Python API",
+    "openxva.models",
+    ""
+  ],
+  [
+    "api.html#g2pp_discount_factor",
+    "Python API",
+    "g2pp_discount_factor",
+    "Source g2pp_discount_factor(model: G2ppModel, initial_curve: DiscountCurve, valuation_time: ArrayLike, maturity: ArrayLike, factors: ArrayLike) -> Array"
+  ],
+  [
+    "api.html#g2pp_path_discounts",
+    "Python API",
+    "g2pp_path_discounts",
+    "Source g2pp_path_discounts(model: G2ppModel, initial_curve: DiscountCurve, paths: SimulationResult) -> Array"
+  ],
+  [
+    "api.html#g2pp_short_rate",
+    "Python API",
+    "g2pp_short_rate",
+    "Source g2pp_short_rate(model: G2ppModel, initial_curve: DiscountCurve, valuation_time: ArrayLike, factors: ArrayLike) -> Array"
+  ],
+  [
+    "api.html#g2ppmodel",
+    "Python API",
+    "G2ppModel",
+    "Source alpha1: ArrayLike alpha2: ArrayLike theta1: ArrayLike theta2: ArrayLike sigma1: ArrayLike sigma2: ArrayLike rho: ArrayLike g10: ArrayLike g20: ArrayLike from_json(cls, path: str | PathLike[str]) -> 'G2ppModel'"
+  ],
+  [
+    "api.html#simulate",
+    "Python API",
+    "simulate",
+    "Source simulate(model: G2ppModel, times: ArrayLike, n_paths: int, key: Array) -> SimulationResult"
+  ],
+  [
+    "api.html#validate_simulation_times",
+    "Python API",
+    "validate_simulation_times",
+    "Source validate_simulation_times(times: ArrayLike) -> Array"
+  ],
+  [
+    "api.html#openxvanetwork",
+    "Python API",
+    "openxva.network",
+    ""
+  ],
+  [
+    "api.html#bilateralagreement",
+    "Python API",
+    "BilateralAgreement",
+    "Source id: str party_a: Participant party_b: Participant"
+  ],
+  [
+    "api.html#ccpmarginpolicy",
+    "Python API",
+    "CCPMarginPolicy",
+    "Source confidence: float = 0.99 margin_period: float = 10 / 252"
+  ],
+  [
+    "api.html#clearedagreement",
+    "Python API",
+    "ClearedAgreement",
+    "Source id: str member: Participant ccp: Participant margin_policy: CCPMarginPolicy = CCPMarginPolicy() party_a: Participant # property party_b: Participant # property"
+  ],
+  [
+    "api.html#clearedmargin",
+    "Python API",
+    "ClearedMargin",
+    "Source member: str vm_posted: Array vm_received: Array im_posted: Array mva_contributions: Array | None"
+  ],
+  [
+    "api.html#directionalrisk",
+    "Python API",
+    "DirectionalRisk",
+    "Source expected_exposure: Array cva_contributions: Array | None"
+  ],
+  [
+    "api.html#network_risk",
+    "Python API",
+    "network_risk",
+    "Source network_risk(network: TradeNetwork, model: G2ppModel, initial_curve: DiscountCurve, observation_dates: ArrayLike, *, integration_dates: ArrayLike, credit: Mapping[str, CreditTerms] | None=None, funding_spreads: Mapping[str, float] | None=None, im_method: Literal['pooled', 'conditional']='pooled', n_inner_paths: int | None=None, n_paths: int, key: Array, max_simulation_step: float) -> NetworkRisk"
+  ],
+  [
+    "api.html#networkrisk",
+    "Python API",
+    "NetworkRisk",
+    "Source observation_dates: Array interval_times: Array rows: dict[RiskKey, DirectionalRisk] cleared_margin: dict[str, ClearedMargin] participant_xva(self, participant: Participant) -> ParticipantXVA"
+  ],
+  [
+    "api.html#participant",
+    "Python API",
+    "Participant",
+    "Source id: str name: str role: Literal['dealer', 'corporate', 'ccp'] credit: CreditData | None = field(default=None, compare=False, hash=False)"
+  ],
+  [
+    "api.html#participantxva",
+    "Python API",
+    "ParticipantXVA",
+    "Source cva: Array | None dva: Array | None mva: Array | None = 0.0 adjustment: Array | None # property"
+  ],
+  [
+    "api.html#riskkey",
+    "Python API",
+    "RiskKey",
+    "Source scope: Literal['agreement', 'trade'] id: str viewer: str counterparty: str"
+  ],
+  [
+    "api.html#trade",
+    "Python API",
+    "Trade",
+    "Source id: str product: ProductT parties: tuple[Participant, Participant] | None = None agreement: BilateralAgreement | ClearedAgreement | None = None between(self, first: Participant, second: Participant) -> Self under(self, agreement: BilateralAgreement | ClearedAgreement) -> Self sign(self, viewer: Participant | None=None) -> int"
+  ],
+  [
+    "api.html#trade_mtm_paths",
+    "Python API",
+    "trade_mtm_paths",
+    "Source trade_mtm_paths(trade: Trade, model: G2ppModel, initial_curve: DiscountCurve, paths: SimulationResult, grid: SimulationGrid, *, viewer: Participant | None=None, fixing_indices: ArrayLike | None=None) -> Array"
+  ],
+  [
+    "api.html#tradenetwork",
+    "Python API",
+    "TradeNetwork",
+    "Source currency: str participants: tuple[Participant, ...] agreements: tuple[BilateralAgreement | ClearedAgreement, ...] trades: tuple[Trade, ...] with_trade(self, trade: Trade) -> Self"
+  ],
+  [
+    "api.html#openxvaportfolio",
+    "Python API",
+    "openxva.portfolio",
+    ""
+  ],
+  [
+    "api.html#nettingset",
+    "Python API",
+    "NettingSet",
+    "Source trades: tuple[RatesTrade, ...]"
+  ],
+  [
+    "api.html#openxvapricing",
+    "Python API",
+    "openxva.pricing",
+    ""
+  ],
+  [
+    "api.html#bond_mtm_paths",
+    "Python API",
+    "bond_mtm_paths",
+    "Source bond_mtm_paths(bond: ZeroCouponBond | FixedCouponBond, model: G2ppModel, initial_curve: DiscountCurve, result: SimulationResult, grid: SimulationGrid) -> Array"
+  ],
+  [
+    "api.html#bond_present_value",
+    "Python API",
+    "bond_present_value",
+    "Source bond_present_value(bond: ZeroCouponBond | FixedCouponBond, valuation_time: ArrayLike, discount_curve: DiscountCurve) -> Array"
+  ],
+  [
+    "api.html#coupon_summary",
+    "Python API",
+    "coupon_summary",
+    "Source coupon_summary(product: FixedLeg | FloatingLeg | InterestRateSwap, valuation_time: float, fixings: Fixings | None=None, discount_curve: DiscountCurve | None=None, *, scenario: int=0) -> str"
+  ],
+  [
+    "api.html#fixed_coupon_bond_present_value",
+    "Python API",
+    "fixed_coupon_bond_present_value",
+    "Source fixed_coupon_bond_present_value(coupon_cash_flows: ArrayLike, notional: ArrayLike, discount_factors: ArrayLike) -> Array"
+  ],
+  [
+    "api.html#fixed_leg_present_value",
+    "Python API",
+    "fixed_leg_present_value",
+    "Source fixed_leg_present_value(leg: FixedLeg, valuation_time: ArrayLike, discount_curve: DiscountCurve) -> Array"
+  ],
+  [
+    "api.html#floating_leg_present_value",
+    "Python API",
+    "floating_leg_present_value",
+    "Source floating_leg_present_value(leg: FloatingLeg, valuation_time: ArrayLike, discount_curve: DiscountCurve, fixings: Fixings) -> Array"
+  ],
+  [
+    "api.html#par_swap_rate",
+    "Python API",
+    "par_swap_rate",
+    "Source par_swap_rate(swap: InterestRateSwap, valuation_time: ArrayLike, discount_curve: DiscountCurve, fixings: Fixings) -> Array"
+  ],
+  [
+    "api.html#present_value",
+    "Python API",
+    "present_value",
+    "Source present_value(cash_flows: ArrayLike, discount_factors: ArrayLike) -> Array"
+  ],
+  [
+    "api.html#simulated_fixings",
+    "Python API",
+    "simulated_fixings",
+    "Source simulated_fixings(model: G2ppModel, initial_curve: DiscountCurve, floating_leg: FloatingLeg, result: SimulationResult, grid: SimulationGrid, fixing_indices: ArrayLike) -> Fixings"
+  ],
+  [
+    "api.html#swap_mtm_paths",
+    "Python API",
+    "swap_mtm_paths",
+    "Source swap_mtm_paths(swap: InterestRateSwap, model: G2ppModel, initial_curve: DiscountCurve, result: SimulationResult, grid: SimulationGrid, fixing_indices: ArrayLike) -> Array"
+  ],
+  [
+    "api.html#swap_present_value",
+    "Python API",
+    "swap_present_value",
+    "Source swap_present_value(swap: InterestRateSwap, valuation_time: ArrayLike, discount_curve: DiscountCurve, fixings: Fixings) -> Array"
+  ],
+  [
+    "api.html#validate_required_fixings",
+    "Python API",
+    "validate_required_fixings",
+    "Source validate_required_fixings(leg: FloatingLeg, valuation_time: ArrayLike, fixings: Fixings) -> None"
+  ],
+  [
+    "api.html#zero_coupon_bond_present_value",
+    "Python API",
+    "zero_coupon_bond_present_value",
+    "Source zero_coupon_bond_present_value(notional: ArrayLike, discount_factor: ArrayLike) -> Array"
+  ],
+  [
+    "api.html#openxvaproducts",
+    "Python API",
+    "openxva.products",
+    ""
+  ],
+  [
+    "api.html#fixedcouponbond",
+    "Python API",
+    "FixedCouponBond",
+    "Source fixed_leg: FixedLeg redemption: Array"
+  ],
+  [
+    "api.html#fixedleg",
+    "Python API",
+    "FixedLeg",
+    "Source schedule: Schedule notional: Array fixed_rate: Array direction: Array"
+  ],
+  [
+    "api.html#fixings",
+    "Python API",
+    "Fixings",
+    "Source rates: Array available: Array"
+  ],
+  [
+    "api.html#floatingleg",
+    "Python API",
+    "FloatingLeg",
+    "Source schedule: Schedule fixing_times: Array notional: Array spread: Array direction: Array"
+  ],
+  [
+    "api.html#interestrateswap",
+    "Python API",
+    "InterestRateSwap",
+    "Source fixed_leg: FixedLeg floating_leg: FloatingLeg"
+  ],
+  [
+    "api.html#schedule",
+    "Python API",
+    "Schedule",
+    "Source accrual_starts: Array accrual_ends: Array payment_times: Array accrual_fractions: Array"
+  ],
+  [
+    "api.html#zerocouponbond",
+    "Python API",
+    "ZeroCouponBond",
+    "Source notional: Array maturity: Array"
+  ],
+  [
+    "api.html#openxvarisk",
+    "Python API",
+    "openxva.risk",
+    ""
+  ],
+  [
+    "api.html#exposureprofile",
+    "Python API",
+    "ExposureProfile",
+    "Source valuation_times: Array expected_exposure: Array expected_negative_exposure: Array running_epe(self) -> Array from_mtm_paths(cls, valuation_times: ArrayLike, net_mtm: ArrayLike) -> Self simulate(cls, netting_set: NettingSet, model: G2ppModel, initial_curve: DiscountCurve, valuation_times: ArrayLike, *, n_paths: int, key: Array) -> Self"
+  ],
+  [
+    "api.html#netting_set_mtm_paths",
+    "Python API",
+    "netting_set_mtm_paths",
+    "Source netting_set_mtm_paths(netting_set: NettingSet, model: G2ppModel, initial_curve: DiscountCurve, paths: SimulationResult, grid: SimulationGrid) -> Array"
+  ],
+  [
+    "api.html#openxvasimulation",
+    "Python API",
+    "openxva.simulation",
+    ""
+  ],
+  [
+    "api.html#build_simulation_grid",
+    "Python API",
+    "build_simulation_grid",
+    "Source build_simulation_grid(valuation_times: ArrayLike, fixing_times_by_product: Iterable[ArrayLike], extra_times: ArrayLike | None=None, *, tolerance: float=1e-12) -> SimulationGrid"
+  ],
+  [
+    "api.html#simulationconfig",
+    "Python API",
+    "SimulationConfig",
+    "Source n_paths: int seed: int from_json(cls, path: str | PathLike[str]) -> 'SimulationConfig'"
+  ],
+  [
+    "api.html#simulationgrid",
+    "Python API",
+    "SimulationGrid",
+    "Source times: Array valuation_indices: Array fixing_indices: tuple[Array, ...]"
+  ],
+  [
+    "api.html#simulationresult",
+    "Python API",
+    "SimulationResult",
+    "Source times: Array factors: Array"
+  ],
+  [
+    "bookings.html#trades-and-agreements",
+    "Trades and agreements",
+    "Trades and agreements",
+    "Two opposite trades can have zero combined market value and still expose both parties to default. Their agreement determines whether the engine can offset them before measuring exposure."
+  ],
+  [
+    "bookings.html#network-records",
+    "Trades and agreements",
+    "Network records",
+    "A TradeNetwork is a single-currency snapshot. Each of its three collections uses a separate ID namespace. IDs and the currency label must be nonblank strings. Collection Record How it relates to the book participants Participant(id, name, role, credit) A party with role dealer , corporate or ccp and optional dated credit inputs agreements BilateralAgreement An ID and two distinct registered participants, party_a and party_b agreements ClearedAgreement An ID, a non-CCP member , a ccp and a margin_policy trades Trade A unique trade ID, a product, an optional pair of parties and an optional agreement An agreement can cover many trades. A trade can belong to at most one agreement. Register its parties and agreement in the network. Calling new_book = book.with_trade(trade) returns a new snapshot. A repeated trade ID replaces the existing booking. The original book stays unchanged."
+  ],
+  [
+    "bookings.html#what-can-net",
+    "Trades and agreements",
+    "What can net",
+    "Booking Sign and grouping Trade(id, product) Standalone inventory, excluded from network risk trade.between(a, b) Party a holds the product and b holds its opposite. The trade is its own group. booked.under(agreement) The two parties must match the agreement in either order. Values net by agreement ID. Suppose the bank has a receivable of USD 120 and a liability of USD 100 on one path. Under a single bilateral agreement the positive part is USD 20. Under two separate agreements it is USD 120 on the first and zero on the second. Use the directional keys to keep these groups separate."
+  ],
+  [
+    "bookings.html#credit-inputs",
+    "Trades and agreements",
+    "Credit inputs",
+    "Participant.credit optionally stores a CreditData snapshot. Loading a snapshot does not automatically apply it to a calculation. Build a CreditTerms object for each participant whose default you want to model and pass the mapping to network_risk under credit . Field Meaning as_of Python datetime.date giving the time origin. The caller aligns it with the market data. pillar_times Positive increasing vector of year fractions from that date input_type and values hazard_rates for nonnegative annual intensities or survival_probabilities for nonincreasing probabilities in (0, 1]. One value per pillar. recovery Constant recovery fraction between 0 and 1 inclusive build_credit_terms(data) converts the inputs into a piecewise-flat hazard curve and a recovery. The final hazard extends beyond the last pillar. The mapping key is the participant ID . For cleared trades, the funding spread uses the member\u2019s participant ID, while margin outputs use the agreement ID."
+  ],
+  [
+    "bookings.html#a-portfolio-without-a-network",
+    "Trades and agreements",
+    "A portfolio without a network",
+    "For a one-sided exposure calculation, construct a NettingSet from a nonempty tuple of swaps or bonds directly. Group one or more sets into a Counterparty with a distinct identifier , credit_curve and recovery_rate . Unilateral CVA keeps these sets separate. Inspect the booking rules \u00b7 Run the bilateral network notebook"
+  ],
+  [
+    "configuration.html#json-configuration",
+    "JSON configuration",
+    "JSON configuration",
+    "examples/g2pp_parameters.json contains two independent objects. Load one or both from the same UTF-8 file. { \"model\": { \"type\": \"g2pp\", \"alpha1\": 0.1, \"alpha2\": 0.3, \"theta1\": 0.0, \"theta2\": 0.0, \"sigma1\": 0.01, \"sigma2\": 0.015, \"rho\": -0.5, \"g10\": 0.0, \"g20\": 0.0 }, \"simulation\": { \"n_paths\": 256, \"seed\": 42 } }"
+  ],
+  [
+    "configuration.html#model-parameters",
+    "JSON configuration",
+    "Model parameters",
+    "G2ppModel.from_json(path) reads model . Each numbered pair describes the first and second Gaussian factors. All nine numbers must be finite real scalars. Key Type and units Rule type String Exactly \"g2pp\" alpha1 , alpha2 Number per year Strictly positive mean reversion speeds theta1 , theta2 Decimal rates Long-run factor levels sigma1 , sigma2 Decimal rates per square root of a year Nonnegative absolute volatilities rho Unitless number Correlation strictly between \u22121 and 1 g10 , g20 Decimal rates Initial factor levels at time zero"
+  ],
+  [
+    "configuration.html#simulation-settings",
+    "JSON configuration",
+    "Simulation settings",
+    "SimulationConfig.from_json(path) reads simulation . It returns settings. The caller creates a random key and supplies the times to simulate. Key Type Rule n_paths Integer Positive number of simulated paths seed Integer From 0 through 4,294,967,295 inclusive"
+  ],
+  [
+    "configuration.html#validation",
+    "JSON configuration",
+    "Validation",
+    "Each loader checks only its own object. Within that object every key is required and extra keys raise ValueError . A missing section or a section that is not a JSON object raises TypeError . Other top-level sections are ignored. Store the curve, dates, trades and credit assumptions separately if you need to replay a calculation. See the worked example and the section reader ."
+  ],
+  [
+    "datasets.html#termination-datasets",
+    "Termination datasets",
+    "Termination datasets",
+    "Of 721 fixed-floating swaps in the March 2025 sample, 23 terminated early in the first 182 days. How does that observation affect a quote? Two CSV files trace the calculation from reported events to a modelled credit valuation adjustment (CVA)."
+  ],
+  [
+    "datasets.html#full-termination-cohortscsv",
+    "Termination datasets",
+    "full-termination-cohorts.csv",
+    "The cohort file contains 32 rows. Each combination of cohort , product , age_start_days and subset identifies one row. Field Type Meaning cohort Text Trade event month ( YYYY-MM ), March, May, July or September 2025. product Text OIS or Fixed-floating , both in USD. age_start_days Integer First day of the age band, 0 or 182. Trade date is day 0. subset Text all eligible trades or uncorrected , which excludes linked corrections. at_risk Integer Trades open at the start of the band, including those exiting during it. full_terminations Integer Trades whose first TERM falls in the band with event type ETRM . other_exits Integer Trades whose first TERM falls in the band with another event type. The extractor reads public DTCC CFTC rates archives. It selects uncleared NEWT/TRAD records with 1,095\u20131,828 days to expiry and links lifecycle messages by original dissemination identifier. It excludes trades with an EROR or REVI message on days 0\u2013363. The two subsets overlap. Adding them would double-count trades."
+  ],
+  [
+    "datasets.html#full-termination-pricingcsv",
+    "Termination datasets",
+    "full-termination-pricing.csv",
+    "The pricing file contains 540 scenarios. The first six fields form the unique key. Field Type Meaning cohort Text Origin month or pooled across the four months. product Text Source cohort product. subset Text Source cohort correction filter. hazard Decimal Annual default intensity, 0.01, 0.02 or 0.04. book Text Starting portfolio, mixed , payer or receiver . policy Text Quote assumptions, base , stress or signed . first_rate Decimal Fraction of open trades terminating early on days 0\u2013181. second_rate Decimal Corresponding fraction on days 182\u2013363, conditional on remaining open. total_shift_bp Decimal Modelled quote change from runoff, in basis points. termination_shift_bp Decimal Additional change from allowing terminations alongside new orders, in basis points. The pricing example turns the two age rows into two rate columns. For pooled , it sums counts before dividing within each band. It assumes events occur at 0.5 and 1 year, independently of rates and conditional on counterparty survival. The aggregate frequencies cannot identify a particular client\u2019s behaviour."
+  ],
+  [
+    "datasets.html#check-the-rates-offline",
+    "Termination datasets",
+    "Check the rates offline",
+    "Run this from the repository root. In the March cohort, 23 full terminations and seven other exits left 691 trades at risk on day 182. The two rates are 23/721 and 11/691. import csv from pathlib import Path def march_rows(name): path = Path(\"output\") / f\"full-termination-{name}.csv\" with path.open(newline=\"\", encoding=\"utf-8\") as stream: return [ row for row in csv.DictReader(stream) if row[\"cohort\"] == \"2025-03\" and row[\"product\"] == \"Fixed-floating\" and row[\"subset\"] == \"all\" ] rates = { int(row[\"age_start_days\"]): int(row[\"full_terminations\"]) / int(row[\"at_risk\"]) for row in march_rows(\"cohorts\") } scenarios = march_rows(\"pricing\") assert len(scenarios) == 27 for row in scenarios: assert float(row[\"first_rate\"]) == rates[0] assert float(row[\"second_rate\"]) == rates[182] print(f\"{rates[0]:.2%}, {rates[182]:.2%}\") # 3.19%, 1.59%"
+  ],
+  [
+    "datasets.html#refresh-the-files",
+    "Termination datasets",
+    "Refresh the files",
+    "Both commands overwrite tracked files. The first downloads daily archives from 1 March 2025 through 7 October 2026 and replaces the cohorts. To reprice the saved cohorts offline, run only the second command in the installed project environment. python examples/full_termination_cohorts.py python examples/price_full_terminations.py --steps 24"
+  ],
+  [
+    "index.html#openxva-data-guide",
+    "Overview",
+    "OpenXVA data guide",
+    "Follow a trade from its first cash flow to a counterparty exposure or a margin funding cost. Use this guide to find a field, check its units and see how OpenXVA groups results."
+  ],
+  [
+    "index.html#from-inputs-to-risk",
+    "Overview",
+    "From inputs to risk",
+    "Market inputs Curve and G2++ Trade network Trades and agreements network_risk Shared paths Directional risk Exposure and CVA Cleared margin VM, IM and MVA The Python library holds trades and results in memory. It has no database connection or persistent trade store. You construct the book, supply the market inputs and decide which outputs to save. Start with one bond and two counterparties . Read the value from each side and see why the two risk rows differ even though they share the same price paths."
+  ],
+  [
+    "index.html#find-the-right-record",
+    "Overview",
+    "Find the right record",
+    "I want to\u2026 Start here Load model parameters and reproduce a run JSON settings and simulation grids Check a coupon, fixing or payment sign Products and cash flows Decide which trades offset Trades and agreements Reconcile exposure, CVA or margin balances Risk and margin outputs Look up a field type or a function signature Python API"
+  ],
+  [
+    "index.html#saved-data",
+    "Overview",
+    "Saved data",
+    "The termination datasets pair public swap event counts with modelled quote shifts. They belong to a separate credit pricing example. The core engine never loads them automatically. The flow MVA study uses synthetic future orders and compares the cost of funding a cleared account with and without a new trade. Its local exports are optional."
+  ],
+  [
+    "index.html#working-conventions",
+    "Overview",
+    "Working conventions",
+    "Times are year fractions from valuation unless a file specifies calendar days. Enter rates as decimals. A rate of 0.0325 means 3.25%, and one basis point is 0.0001 . Each network uses one currency and one initial discount curve."
+  ],
+  [
+    "markets.html#markets-and-scenarios",
+    "Markets and scenarios",
+    "Markets and scenarios",
+    "A run needs an initial discount curve, a model and a grid of event times. You can reuse the same simulated factors across trades. Keep the time origin and currency consistent across every input."
+  ],
+  [
+    "markets.html#initial-curve",
+    "Markets and scenarios",
+    "Initial curve",
+    "PillarCurve converts market inputs into discount factors. Use the strings below exactly. Field Representation Interpretation pillar_times Vector of length K > 0 Finite, positive, strictly increasing years quotes Vector of length K Finite quotes aligned with the pillars quote_type \"discount_factor\" by default Each quote must be positive quote_type \"zero_rate\" Continuously compounded decimal zero rates, which may be negative The curve anchors the time-zero discount factor at one, interpolates its logarithm linearly and extends the last log slope beyond the final pillar. CallableCurve(parameters, discount_fn) lets you supply a function of parameters and maturity instead. With JAX, the choice of quote determines the derivative. The following example differentiates a USD 100 repayment with respect to a decimal zero rate . The result for a one-basis-point increase is a first-order approximation to the change in value. import jax import jax.numpy as jnp from openxva.market import PillarCurve jax.config.update(\"jax_enable_x64\", True) def price(quotes): curve = PillarCurve([1.0], quotes, \"zero_rate\") return 100.0 * curve.discount(1.0) change = jax.grad(price)(jnp.array([0.03]))[0] * 1e-4 print(f\"{change:.6f} USD\") # -0.009704 USD A swap quote would require a mapping from the quoted instrument to the curve. This calculation differentiates the supplied pillar directly."
+  ],
+  [
+    "markets.html#simulation-grids",
+    "Markets and scenarios",
+    "Simulation grids",
+    "build_simulation_grid merges zero, requested valuation dates, relevant fixing times and optional extra times. Provide increasing nonnegative valuation dates and one fixing vector per swap in portfolio order. Input times within the default tolerance of 1e-12 years can share a grid index. SimulationGrid field Shape Meaning times (G,) Ordered simulation times, starting at zero valuation_indices (V,) Positions of the requested dates in times fixing_indices Tuple of vectors One index per coupon in each supplied fixing vector A fixing beyond the valuation horizon gets -1 . Mask the sentinel before indexing. In Python, indexing directly with -1 would select the last simulated state."
+  ],
+  [
+    "markets.html#from-factors-to-values",
+    "Markets and scenarios",
+    "From factors to values",
+    "simulate(model, grid.times, n_paths, key) uses exact Gaussian transitions for the two G2++ factors. The settings file supplies model parameters and the seed used to create jax.random.key . Array Shape Meaning SimulationResult.times (G,) Grid years SimulationResult.factors (P, G, 2) Two factor levels at each grid time on each of P paths g2pp_path_discounts(...) (P, G) Money-market discount factors from time zero swap_mtm_paths(...) , bond_mtm_paths(...) (P, V) Clean values after events on each requested date ScenarioDiscountCurve binds a single pair of factors to a scalar valuation time and the initial curve. Pass an absolute maturity at or after that time to discount . Path discounting integrates the deterministic shift exactly and the centred factors by the trapezoidal rule. Refine the grid to check discounting accuracy. Read the G2++ derivation"
+  ],
+  [
+    "products.html#products-and-cash-flows",
+    "Products and cash flows",
+    "Products and cash flows",
+    "Start with contractual cash flows from the holder\u2019s perspective. Enter a positive notional and use the leg direction to receive ( +1 ) or pay ( -1 ). The trade booking determines which party holds that position."
+  ],
+  [
+    "products.html#coupon-schedules",
+    "Products and cash flows",
+    "Coupon schedules",
+    "A Schedule stores four finite vectors with the same nonzero length. Entry i in each vector refers to the same coupon. Times run from the valuation origin in years. Field Example Constraint accrual_starts [0.0, 0.5] Nonnegative, ordered periods without overlap accrual_ends [0.5, 1.0] Each end follows its start payment_times [0.5, 1.0] Equal to the accrual ends accrual_fractions [0.5, 0.5] Positive coupon weights supplied by the caller"
+  ],
+  [
+    "products.html#swaps",
+    "Products and cash flows",
+    "Swaps",
+    "FixedLeg takes a schedule, notional, decimal fixed_rate and direction. A USD 1 million receiver at 3% earns USD 15,000 on a half-year coupon. FloatingLeg adds a decimal spread to a simple rate. Its fixing_times must equal the accrual starts. from openxva.products import FixedLeg, FloatingLeg, InterestRateSwap, Schedule schedule = Schedule([0.0, 0.5], [0.5, 1.0], [0.5, 1.0], [0.5, 0.5]) fixed = FixedLeg(schedule, 1_000_000.0, 0.03, 1) floating = FloatingLeg(schedule, schedule.accrual_starts, 1_000_000.0, 0.0, -1) swap = InterestRateSwap(fixed, floating) The legs must have opposite directions. The swap exchanges coupons only. The rates pricers exclude payments at or before the valuation time."
+  ],
+  [
+    "products.html#fixings",
+    "Products and cash flows",
+    "Fixings",
+    "Fixings.rates stores finite simple rates excluding the spread. Fixings.available is a Boolean array of the same shape. Both arrays use either (coupons,) or (paths, coupons) . Use a finite placeholder with False for an unknown rate. A coupon needs a known fixing when its reset is at or before valuation and its payment is still due. In the swap above, at time zero the first fixing is required and the second is projected. At time 0.5 the first coupon has settled and the second fixing is required. Call validate_required_fixings on concrete inputs before using a JIT-compiled pricer."
+  ],
+  [
+    "products.html#bonds",
+    "Products and cash flows",
+    "Bonds",
+    "Product Cash flows ZeroCouponBond Positive notional paid once at nonnegative maturity FixedCouponBond fixed_leg coupons plus the supplied scalar redemption on the final date The fixed leg\u2019s sign applies to coupons. The pricer adds the redemption as entered. For the opposite side of the whole bond, reverse the parties on the trade."
+  ],
+  [
+    "products.html#valuation-arrays",
+    "Products and cash flows",
+    "Valuation arrays",
+    "present_value multiplies signed cash amounts by their corresponding discount factors and sums over the final axis. Keep payment dates on that axis and paths or other batch dimensions ahead of it. The caller aligns dates. See the product declarations \u00b7 Inspect a swap in the pricing tutorial"
+  ],
+  [
+    "research.html#flow-mva-exports",
+    "Flow MVA exports",
+    "Flow MVA exports",
+    "The experimental flow study asks how future hedges change the cost of funding initial margin on a new swap. It compares a 30-swap USD book running off to maturity with the same book receiving future trades in one clearing account. These files belong to a local study in research/flow_mva.ipynb . A standard checkout can run cleared margin without the study or either CSV. Both files describe synthetic scenarios."
+  ],
+  [
+    "research.html#path_pnlcsv",
+    "Flow MVA exports",
+    "path_pnl.csv",
+    "One row represents one market and order path. The integer pair (seed, path) identifies it. For a USD 25 million five-year swap, the study reuses the same scenario across six portfolios. Each cost is a discounted USD amount. Field Portfolio or interpretation fills Count of executed future orders, from zero to four A Opening book running off B_flow Opening book with future hedges C_rec , C_pay Runoff book plus the proposed receiver or payer D_rec , D_pay Flow book plus the corresponding proposed swap rec_pnl_runoff , rec_pnl_flow Receiver funding P&L for each fee rule, USD pay_pnl_runoff , pay_pnl_flow Payer funding P&L for each fee rule, USD For a receiver, compare C_rec \u2212 A with D_rec \u2212 B_flow . The latter is the incremental cost on a path with future hedges. Each fee rule charges the mean of its corresponding cost on seeds 8 and 19. The P&L fields are blank on those training paths. On seed 41, each P&L equals the frozen fee less the same realised incremental flow cost. This retrospective split compares funding charges under one simulated order law. It excludes trading revenue and execution effects outside the study."
+  ],
+  [
+    "research.html#trade_surfacecsv",
+    "Flow MVA exports",
+    "trade_surface.csv",
+    "Each row summarises one quote. The key combines fixed_side ( Receive or Pay ), tenor_years and positive notional_usd . The study crosses two directions, six maturities and five notionals to obtain 60 rows. Field or prefix Meaning par_decimal Fixed coupon as a decimal rate usd_per_coupon_bp Dollar value of a one-basis-point coupon change, in magnitude runoff Mean incremental cost without future flow correction Mean paired difference, flow cost less runoff cost flow_aware Runoff charge plus the signed correction correction_low95 , correction_high95 Approximate 95% interval for the mean correction using 1.96 standard errors gaussian_correction , gaussian_error Analytical approximation and its difference from the simulated mean correction share_cost_increases Fraction of paths on which the incremental cost rises by more than USD 0.01 The seven cost and interval prefixes have both _usd and _bp columns. Divide the dollar value by usd_per_coupon_bp to convert to coupon basis points, allowing for rounding. The interval measures Monte Carlo uncertainty in the mean. Individual path outcomes can lie well outside it."
+  ],
+  [
+    "results.html#risk-and-margin-outputs",
+    "Risk and margin outputs",
+    "Risk and margin outputs",
+    "Why can a cleared swap show zero expected exposure and still cost money to fund? OpenXVA assumes that variation margin covers the current mark-to-market. The clearing member still posts initial margin against possible losses during closeout. To reconcile the two figures, look up the same agreement in both NetworkRisk.rows and NetworkRisk.cleared_margin ."
+  ],
+  [
+    "results.html#dates-and-units",
+    "Risk and margin outputs",
+    "Dates and units",
+    "network_risk returns amounts in the network currency. Times are year fractions from valuation. Use the returned arrays to label each series. Field Length What it indexes observation_dates O The requested dates for exposure and margin balances interval_times I + 1 The boundaries of I intervals for default losses and funding costs Contribution i covers the interval between boundaries i and i + 1 . The engine combines integration dates starting at zero with payments, resets and available credit pillars through final maturity. A coupon date can therefore split one requested interval into two."
+  ],
+  [
+    "results.html#exposure-profiles",
+    "Risk and margin outputs",
+    "Exposure profiles",
+    "For a single netting set, ExposureProfile.from_mtm_paths takes an array of signed values with paths in rows and valuation dates in columns. At each date, expected_exposure averages the positive part. expected_negative_exposure averages the magnitude of the negative part. Both series are nonnegative and undiscounted. With strictly increasing dates starting at zero, running_epe() returns the time average of linearly interpolated expected exposure up to each date. Its opening value equals the opening exposure."
+  ],
+  [
+    "results.html#directional-risk",
+    "Risk and margin outputs",
+    "Directional risk",
+    "Each agreement with trades produces two rows, one per direction. For example, RiskKey(\"agreement\", \"A1\", \"bank\", \"client\") measures the bank's exposure to the client. Swap the final two IDs for the client's view. Each trade with two parties and no agreement has its own pair of rows under scope \"trade\" and its trade ID. Standalone inventory has no row. DirectionalRisk field Shape Interpretation expected_exposure (O,) Mean positive part of the viewer's net value, undiscounted cva_contributions (I,) or None Time-zero expected credit losses by interval For bilateral positions, the engine nets signed values within each group on each path before taking the positive part. It discounts midpoint exposure path by path, averages it and multiplies by the interval default probability and 1 - recovery . Missing counterparty terms in the credit mapping leave CVA unavailable. Cleared rows contain explicit zeros for both fields under the full variation margin assumption."
+  ],
+  [
+    "results.html#cleared-margin",
+    "Risk and margin outputs",
+    "Cleared margin",
+    "Look up cleared_margin[agreement.id] for the clearing member's balances. The member field holds the ID of the participant whose funding spread applies. Let V be the net value to that member on a path. ClearedMargin field Shape Interpretation vm_posted (O,) Variation margin posted, mean(max(-V, 0)) vm_received (O,) Variation margin received, mean(max(V, 0)) im_posted (O,) Mean initial margin posted mva_contributions (I,) or None Time-zero cost of funding posted initial margin The margin prototype takes a loss quantile over the margin period, includes intervening settlements and floors the result at zero. The default policy uses 99% confidence and 10 / 252 years. Pooled estimation takes one quantile across outer paths per date. Conditional estimation uses n_inner_paths continuations from each outer state. Both estimates use simulated value at risk (VaR). This workflow does not implement ISDA SIMM or reproduce a specific clearing house\u2019s rules. For each interval, the funding charge is spread \u00d7 interval length \u00d7 mean(discount factor \u00d7 posted IM) at the midpoint. Supply the annual decimal spread in funding_spreads[member.id] . Omitting it leaves MVA unavailable."
+  ],
+  [
+    "results.html#participant-totals",
+    "Risk and margin outputs",
+    "Participant totals",
+    "result.participant_xva(participant) sums the viewer's CVA, the opposite side's CVA as own-default benefit (DVA), and the member's funding costs (MVA). The signed adjustment to clean value is dva - cva - mva . A missing contribution makes its total and the adjustment None . A participant with no bookings has zero totals."
+  ],
+  [
+    "results.html#unilateral-cva",
+    "Risk and margin outputs",
+    "Unilateral CVA",
+    "The separate unilateral_cva calculation returns a CvaResult . Its contributions[counterparty.identifier] matrix has one row per legal netting set in input order and one column per interval. totals[counterparty.identifier] sums both axes into a time-zero charge."
+  ],
+  [
+    "walkthrough.html#your-first-risk-calculation",
+    "Your first risk calculation",
+    "Your first risk calculation",
+    "A bank will receive USD 100 from a client in one year. Trace that payment into the bank\u2019s exposure, then look at the same trade from the client\u2019s side."
+  ],
+  [
+    "walkthrough.html#prepare-the-environment",
+    "Your first risk calculation",
+    "Prepare the environment",
+    "From an OpenXVA checkout , use Python 3.12 and uv. Run the Python blocks in order in the same session from the repository root. uv sync --locked --inexact uv run --no-sync python"
+  ],
+  [
+    "walkthrough.html#load-the-market",
+    "Your first risk calculation",
+    "Load the market",
+    "The JSON file supplies 256 paths and a seed. Supply the curve separately. A single 3% continuously compounded zero rate gives a one-year discount factor of approximately 0.970446. import jax from openxva.credit import CreditTerms, PiecewiseFlatHazardCurve from openxva.market import PillarCurve from openxva.models import G2ppModel from openxva.network import ( BilateralAgreement, Participant, RiskKey, Trade, TradeNetwork, network_risk, ) from openxva.products import ZeroCouponBond from openxva.simulation import SimulationConfig jax.config.update(\"jax_enable_x64\", True) path = \"examples/g2pp_parameters.json\" model = G2ppModel.from_json(path) config = SimulationConfig.from_json(path) curve = PillarCurve([1.0], [0.03], \"zero_rate\")"
+  ],
+  [
+    "walkthrough.html#book-the-payment",
+    "Your first risk calculation",
+    "Book the payment",
+    "The first party in between receives the product cash flows. The agreement ID will also identify the netting group in the results. bank = Participant(\"bank\", \"Bank\", \"dealer\") client = Participant(\"client\", \"Client\", \"corporate\") agreement = BilateralAgreement(\"A1\", bank, client) payment = Trade(\"T1\", ZeroCouponBond(100.0, 1.0)) trade = payment.between(bank, client).under(agreement) book = TradeNetwork(\"USD\", (bank, client), (agreement,), (trade,))"
+  ],
+  [
+    "walkthrough.html#read-both-directions",
+    "Your first risk calculation",
+    "Read both directions",
+    "Use a flat 2% annual default intensity and 40% recovery for the client. We omit the bank\u2019s credit terms so we can see how the engine handles missing data. terms = CreditTerms(PiecewiseFlatHazardCurve([1.0], [0.02]), 0.4) risk = network_risk( book, model, curve, observation_dates=[0.0, 0.5, 1.0], integration_dates=[0.0, 0.5, 1.0], credit={client.id: terms}, key=jax.random.key(config.seed), n_paths=config.n_paths, max_simulation_step=1 / 12, ) asset = risk.rows[RiskKey(\"agreement\", \"A1\", \"bank\", \"client\")] liability = risk.rows[RiskKey(\"agreement\", \"A1\", \"client\", \"bank\")] print(f\"Opening EE {asset.expected_exposure[0]:.4f} USD\") print(f\"Maturity EE {asset.expected_exposure[-1]:.4f} USD\") print(f\"Bank CVA {asset.cva_contributions.sum():.4f} USD\") print(\"Client CVA \", liability.cva_contributions) Opening EE 97.0446 USD Maturity EE 0.0000 USD Bank CVA 1.1530 USD Client CVA None The opening expected exposure (EE) is the discounted USD 100 payment. At maturity the payment has settled. The bank\u2019s credit valuation adjustment (CVA) sums two discounted loss contributions. Its exact Monte Carlo estimate can vary slightly across platforms. The client owes the payment, so its positive exposure is zero throughout. Its CVA field is still None because the bank\u2019s credit curve is missing. Read the output conventions before replacing missing entries with zeros."
+  ]
+];

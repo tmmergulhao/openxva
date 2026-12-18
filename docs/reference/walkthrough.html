@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your first risk calculation · OpenXVA documentation</title>
+  <meta name="description" content="Your first risk calculation in the OpenXVA data guide for quantitative researchers.">
+  <link rel="stylesheet" href="guide.css">
+  <script defer src="lookup.js"></script>
+  <script defer src="guide.js"></script>
+</head>
+<body>
+<a href="#content" class="skip">Skip to content</a>
+<header>
+  <div class="bar">
+    <a class="brand" href="../index.html" aria-label="OpenXVA homepage">
+      <svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><path fill="#61e9ff" d="M0 0h7v5h5v6H6V6H0zm0 22v-6h6v-5h6v6H7v5z"/><path fill="#ff76b7" d="M26 0h-7v5h-5v6h6V6h6zm0 22v-6h-6v-5h-6v6h5v5z"/></svg>
+      OpenXVA
+    </a>
+    <a class="guide-title" href="index.html">Documentation</a>
+    <button id="search" type="button" aria-label="Search documentation" aria-haspopup="dialog" hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <span>Search documentation</span><kbd>/</kbd>
+    </button>
+    <a class="repo" href="https://github.com/tmmergulhao/openxva">GitHub</a>
+  </div>
+</header>
+<div class="layout">
+  <nav aria-label="Documentation" id="chapters">
+    <button type="button" id="menu" aria-expanded="true" aria-controls="links" hidden>Contents<span>Your first risk calculation</span></button>
+    <div id="links">
+      <div class="group">Getting started</div>
+      <a href="index.html">Overview</a>
+      <a href="walkthrough.html" aria-current="page">Your first risk calculation</a>
+      <div class="group">Data model</div>
+      <a href="markets.html">Markets and scenarios</a>
+      <a href="products.html">Products and cash flows</a>
+      <a href="bookings.html">Trades and agreements</a>
+      <a href="results.html">Risk and margin outputs</a>
+      <div class="group">Files</div>
+      <a href="configuration.html">JSON configuration</a>
+      <a href="datasets.html">Termination datasets</a>
+      <a href="research.html">Flow MVA exports</a>
+      <div class="group">Reference</div>
+      <a href="api.html">Python API</a>
+    </div>
+  </nav>
+  <main id="content" tabindex="-1">
+    <div class="crumb">Getting started <span>/</span> Your first risk calculation</div>
+    <article>
+<h1 id="your-first-risk-calculation">Your first risk calculation</h1>
+<p>A bank will receive USD 100 from a client in one year. Trace that payment into the bank’s exposure, then look at the same trade from the client’s side.</p>
+<h2 id="prepare-the-environment">Prepare the environment</h2>
+<p>From an <a href="https://github.com/tmmergulhao/openxva">OpenXVA checkout</a>, use Python 3.12 and uv. Run the Python blocks in order in the same session from the repository root.</p>
+<pre><code class="language-sh">uv sync --locked --inexact
+uv run --no-sync python
+</code></pre>
+<h2 id="load-the-market">Load the market</h2>
+<p>The <a href="configuration.html">JSON file</a> supplies 256 paths and a seed. Supply the curve separately. A single 3% continuously compounded zero rate gives a one-year discount factor of approximately 0.970446.</p>
+<pre><code class="language-python">import jax
+from openxva.credit import CreditTerms, PiecewiseFlatHazardCurve
+from openxva.market import PillarCurve
+from openxva.models import G2ppModel
+from openxva.network import (
+    BilateralAgreement,
+    Participant,
+    RiskKey,
+    Trade,
+    TradeNetwork,
+    network_risk,
+)
+from openxva.products import ZeroCouponBond
+from openxva.simulation import SimulationConfig
+
+jax.config.update(&quot;jax_enable_x64&quot;, True)
+path = &quot;examples/g2pp_parameters.json&quot;
+model = G2ppModel.from_json(path)
+config = SimulationConfig.from_json(path)
+curve = PillarCurve([1.0], [0.03], &quot;zero_rate&quot;)
+</code></pre>
+<h2 id="book-the-payment">Book the payment</h2>
+<p>The first party in <code>between</code> receives the product cash flows. The agreement ID will also identify the netting group in the results.</p>
+<pre><code class="language-python">bank = Participant(&quot;bank&quot;, &quot;Bank&quot;, &quot;dealer&quot;)
+client = Participant(&quot;client&quot;, &quot;Client&quot;, &quot;corporate&quot;)
+agreement = BilateralAgreement(&quot;A1&quot;, bank, client)
+payment = Trade(&quot;T1&quot;, ZeroCouponBond(100.0, 1.0))
+trade = payment.between(bank, client).under(agreement)
+book = TradeNetwork(&quot;USD&quot;, (bank, client), (agreement,), (trade,))
+</code></pre>
+<h2 id="read-both-directions">Read both directions</h2>
+<p>Use a flat 2% annual default intensity and 40% recovery for the client. We omit the bank’s credit terms so we can see how the engine handles missing data.</p>
+<pre><code class="language-python">terms = CreditTerms(PiecewiseFlatHazardCurve([1.0], [0.02]), 0.4)
+risk = network_risk(
+    book,
+    model,
+    curve,
+    observation_dates=[0.0, 0.5, 1.0],
+    integration_dates=[0.0, 0.5, 1.0],
+    credit={client.id: terms},
+    key=jax.random.key(config.seed),
+    n_paths=config.n_paths,
+    max_simulation_step=1 / 12,
+)
+asset = risk.rows[RiskKey(&quot;agreement&quot;, &quot;A1&quot;, &quot;bank&quot;, &quot;client&quot;)]
+liability = risk.rows[RiskKey(&quot;agreement&quot;, &quot;A1&quot;, &quot;client&quot;, &quot;bank&quot;)]
+print(f&quot;Opening EE   {asset.expected_exposure[0]:.4f} USD&quot;)
+print(f&quot;Maturity EE  {asset.expected_exposure[-1]:.4f} USD&quot;)
+print(f&quot;Bank CVA     {asset.cva_contributions.sum():.4f} USD&quot;)
+print(&quot;Client CVA  &quot;, liability.cva_contributions)
+</code></pre>
+<pre><code class="language-text">Opening EE   97.0446 USD
+Maturity EE  0.0000 USD
+Bank CVA     1.1530 USD
+Client CVA   None
+</code></pre>
+<p>The opening expected exposure (EE) is the discounted USD 100 payment. At maturity the payment has settled. The bank’s credit valuation adjustment (CVA) sums two discounted loss contributions. Its exact Monte Carlo estimate can vary slightly across platforms.</p>
+<p>The client owes the payment, so its positive exposure is zero throughout. Its CVA field is still <code>None</code> because the bank’s credit curve is missing. <a href="results.html#directional-risk">Read the output conventions</a> before replacing missing entries with zeros.</p>
+    </article>
+    <footer>
+      <a rel="prev" href="index.html"><small>Previous</small>Overview</a>
+      <a rel="next" href="markets.html"><small>Next</small>Markets and scenarios</a>
+    </footer>
+  </main>
+  <nav id="outline" aria-label="On this page">
+    <div class="group">On this page</div>
+    <a href="#prepare-the-environment">Prepare the environment</a>
+    <a href="#load-the-market">Load the market</a>
+    <a href="#book-the-payment">Book the payment</a>
+    <a href="#read-both-directions">Read both directions</a>
+  </nav>
+</div>
+<dialog id="finder" aria-label="Search documentation">
+  <div class="search-row">
+    <input type="search" id="query" aria-label="Search by topic, field or API name" placeholder="Search by topic, field or API name" autocomplete="off">
+    <button type="button" id="close">Close</button>
+  </div>
+  <div id="count" role="status"></div>
+  <div id="matches"></div>
+</dialog>
+</body>
+</html>

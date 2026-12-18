@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Overview · OpenXVA documentation</title>
+  <meta name="description" content="Overview in the OpenXVA data guide for quantitative researchers.">
+  <link rel="stylesheet" href="guide.css">
+  <script defer src="lookup.js"></script>
+  <script defer src="guide.js"></script>
+</head>
+<body>
+<a href="#content" class="skip">Skip to content</a>
+<header>
+  <div class="bar">
+    <a class="brand" href="../index.html" aria-label="OpenXVA homepage">
+      <svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><path fill="#61e9ff" d="M0 0h7v5h5v6H6V6H0zm0 22v-6h6v-5h6v6H7v5z"/><path fill="#ff76b7" d="M26 0h-7v5h-5v6h6V6h6zm0 22v-6h-6v-5h-6v6h5v5z"/></svg>
+      OpenXVA
+    </a>
+    <a class="guide-title" href="index.html">Documentation</a>
+    <button id="search" type="button" aria-label="Search documentation" aria-haspopup="dialog" hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <span>Search documentation</span><kbd>/</kbd>
+    </button>
+    <a class="repo" href="https://github.com/tmmergulhao/openxva">GitHub</a>
+  </div>
+</header>
+<div class="layout">
+  <nav aria-label="Documentation" id="chapters">
+    <button type="button" id="menu" aria-expanded="true" aria-controls="links" hidden>Contents<span>Overview</span></button>
+    <div id="links">
+      <div class="group">Getting started</div>
+      <a href="index.html" aria-current="page">Overview</a>
+      <a href="walkthrough.html">Your first risk calculation</a>
+      <div class="group">Data model</div>
+      <a href="markets.html">Markets and scenarios</a>
+      <a href="products.html">Products and cash flows</a>
+      <a href="bookings.html">Trades and agreements</a>
+      <a href="results.html">Risk and margin outputs</a>
+      <div class="group">Files</div>
+      <a href="configuration.html">JSON configuration</a>
+      <a href="datasets.html">Termination datasets</a>
+      <a href="research.html">Flow MVA exports</a>
+      <div class="group">Reference</div>
+      <a href="api.html">Python API</a>
+    </div>
+  </nav>
+  <main id="content" tabindex="-1">
+    <div class="crumb">Getting started <span>/</span> Overview</div>
+    <article>
+<h1 id="openxva-data-guide">OpenXVA data guide</h1>
+<p>Follow a trade from its first cash flow to a counterparty exposure or a margin funding cost. Use this guide to find a field, check its units and see how OpenXVA groups results.</p>
+<h2 id="from-inputs-to-risk">From inputs to risk</h2>
+<figure class="pipeline" aria-label="Market scenarios and booked trades feed network_risk. It returns directional credit risk and member margin balances.">
+  <div>
+    <a href="markets.html"><strong>Market inputs</strong><span>Curve and G2++</span></a>
+    <a href="bookings.html"><strong>Trade network</strong><span>Trades and agreements</span></a>
+  </div>
+  <svg viewBox="0 0 48 160" preserveAspectRatio="none" aria-hidden="true"><path d="M0 35 H10 Q23 35 23 48 V67 Q23 80 36 80 H48 M0 125 H10 Q23 125 23 112 V93 Q23 80 36 80"/><circle cx="23" cy="80" r="4"/></svg>
+  <a class="engine" href="walkthrough.html"><strong>network_risk</strong><span>Shared paths</span></a>
+  <svg viewBox="0 0 48 160" preserveAspectRatio="none" aria-hidden="true"><path d="M0 80 H12 Q25 80 25 67 V48 Q25 35 38 35 H48 M12 80 Q25 80 25 93 V112 Q25 125 38 125 H48"/><circle cx="25" cy="80" r="4"/></svg>
+  <div>
+    <a href="results.html#directional-risk"><strong>Directional risk</strong><span>Exposure and CVA</span></a>
+    <a href="results.html#cleared-margin"><strong>Cleared margin</strong><span>VM, IM and MVA</span></a>
+  </div>
+</figure>
+
+<p>The Python library holds trades and results in memory. It has no database connection or persistent trade store. You construct the book, supply the market inputs and decide which outputs to save.</p>
+<p>Start with <a href="walkthrough.html">one bond and two counterparties</a>. Read the value from each side and see why the two risk rows differ even though they share the same price paths.</p>
+<h2 id="find-the-right-record">Find the right record</h2>
+<table>
+<thead>
+<tr>
+<th>I want to…</th>
+<th>Start here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Load model parameters and reproduce a run</td>
+<td><a href="configuration.html">JSON settings</a> and <a href="markets.html#simulation-grids">simulation grids</a></td>
+</tr>
+<tr>
+<td>Check a coupon, fixing or payment sign</td>
+<td><a href="products.html">Products and cash flows</a></td>
+</tr>
+<tr>
+<td>Decide which trades offset</td>
+<td><a href="bookings.html">Trades and agreements</a></td>
+</tr>
+<tr>
+<td>Reconcile exposure, CVA or margin balances</td>
+<td><a href="results.html">Risk and margin outputs</a></td>
+</tr>
+<tr>
+<td>Look up a field type or a function signature</td>
+<td><a href="api.html">Python API</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="saved-data">Saved data</h2>
+<p>The <a href="datasets.html">termination datasets</a> pair public swap event counts with modelled quote shifts. They belong to a separate credit pricing example. The core engine never loads them automatically.</p>
+<p>The <a href="research.html">flow MVA study</a> uses synthetic future orders and compares the cost of funding a cleared account with and without a new trade. Its local exports are optional.</p>
+<h2 id="working-conventions">Working conventions</h2>
+<p>Times are year fractions from valuation unless a file specifies calendar days. Enter rates as decimals. A rate of <code>0.0325</code> means 3.25%, and one basis point is <code>0.0001</code>. Each network uses one currency and one initial discount curve.</p>
+    </article>
+    <footer>
+      <a rel="next" href="walkthrough.html"><small>Next</small>Your first risk calculation</a>
+    </footer>
+  </main>
+  <nav id="outline" aria-label="On this page">
+    <div class="group">On this page</div>
+    <a href="#from-inputs-to-risk">From inputs to risk</a>
+    <a href="#find-the-right-record">Find the right record</a>
+    <a href="#saved-data">Saved data</a>
+    <a href="#working-conventions">Working conventions</a>
+  </nav>
+</div>
+<dialog id="finder" aria-label="Search documentation">
+  <div class="search-row">
+    <input type="search" id="query" aria-label="Search by topic, field or API name" placeholder="Search by topic, field or API name" autocomplete="off">
+    <button type="button" id="close">Close</button>
+  </div>
+  <div id="count" role="status"></div>
+  <div id="matches"></div>
+</dialog>
+</body>
+</html>

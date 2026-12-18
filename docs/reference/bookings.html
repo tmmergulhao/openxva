@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trades and agreements · OpenXVA documentation</title>
+  <meta name="description" content="Trades and agreements in the OpenXVA data guide for quantitative researchers.">
+  <link rel="stylesheet" href="guide.css">
+  <script defer src="lookup.js"></script>
+  <script defer src="guide.js"></script>
+</head>
+<body>
+<a href="#content" class="skip">Skip to content</a>
+<header>
+  <div class="bar">
+    <a class="brand" href="../index.html" aria-label="OpenXVA homepage">
+      <svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><path fill="#61e9ff" d="M0 0h7v5h5v6H6V6H0zm0 22v-6h6v-5h6v6H7v5z"/><path fill="#ff76b7" d="M26 0h-7v5h-5v6h6V6h6zm0 22v-6h-6v-5h-6v6h5v5z"/></svg>
+      OpenXVA
+    </a>
+    <a class="guide-title" href="index.html">Documentation</a>
+    <button id="search" type="button" aria-label="Search documentation" aria-haspopup="dialog" hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <span>Search documentation</span><kbd>/</kbd>
+    </button>
+    <a class="repo" href="https://github.com/tmmergulhao/openxva">GitHub</a>
+  </div>
+</header>
+<div class="layout">
+  <nav aria-label="Documentation" id="chapters">
+    <button type="button" id="menu" aria-expanded="true" aria-controls="links" hidden>Contents<span>Trades and agreements</span></button>
+    <div id="links">
+      <div class="group">Getting started</div>
+      <a href="index.html">Overview</a>
+      <a href="walkthrough.html">Your first risk calculation</a>
+      <div class="group">Data model</div>
+      <a href="markets.html">Markets and scenarios</a>
+      <a href="products.html">Products and cash flows</a>
+      <a href="bookings.html" aria-current="page">Trades and agreements</a>
+      <a href="results.html">Risk and margin outputs</a>
+      <div class="group">Files</div>
+      <a href="configuration.html">JSON configuration</a>
+      <a href="datasets.html">Termination datasets</a>
+      <a href="research.html">Flow MVA exports</a>
+      <div class="group">Reference</div>
+      <a href="api.html">Python API</a>
+    </div>
+  </nav>
+  <main id="content" tabindex="-1">
+    <div class="crumb">Data model <span>/</span> Trades and agreements</div>
+    <article>
+<h1 id="trades-and-agreements">Trades and agreements</h1>
+<p>Two opposite trades can have zero combined market value and still expose both parties to default. Their agreement determines whether the engine can offset them before measuring exposure.</p>
+<h2 id="network-records">Network records</h2>
+<p>A <code>TradeNetwork</code> is a single-currency snapshot. Each of its three collections uses a separate ID namespace. IDs and the currency label must be nonblank strings.</p>
+<table>
+<thead>
+<tr>
+<th>Collection</th>
+<th>Record</th>
+<th>How it relates to the book</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>participants</code></td>
+<td><code>Participant(id, name, role, credit)</code></td>
+<td>A party with role <code>dealer</code>, <code>corporate</code> or <code>ccp</code> and optional dated credit inputs</td>
+</tr>
+<tr>
+<td><code>agreements</code></td>
+<td><code>BilateralAgreement</code></td>
+<td>An ID and two distinct registered participants, <code>party_a</code> and <code>party_b</code></td>
+</tr>
+<tr>
+<td><code>agreements</code></td>
+<td><code>ClearedAgreement</code></td>
+<td>An ID, a non-CCP <code>member</code>, a <code>ccp</code> and a <code>margin_policy</code></td>
+</tr>
+<tr>
+<td><code>trades</code></td>
+<td><code>Trade</code></td>
+<td>A unique trade ID, a product, an optional pair of parties and an optional agreement</td>
+</tr>
+</tbody>
+</table>
+<p>An agreement can cover many trades. A trade can belong to at most one agreement. Register its parties and agreement in the network. Calling <code>new_book = book.with_trade(trade)</code> returns a new snapshot. A repeated trade ID replaces the existing booking. The original book stays unchanged.</p>
+<h2 id="what-can-net">What can net</h2>
+<table>
+<thead>
+<tr>
+<th>Booking</th>
+<th>Sign and grouping</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Trade(id, product)</code></td>
+<td>Standalone inventory, excluded from network risk</td>
+</tr>
+<tr>
+<td><code>trade.between(a, b)</code></td>
+<td>Party <code>a</code> holds the product and <code>b</code> holds its opposite. The trade is its own group.</td>
+</tr>
+<tr>
+<td><code>booked.under(agreement)</code></td>
+<td>The two parties must match the agreement in either order. Values net by agreement ID.</td>
+</tr>
+</tbody>
+</table>
+<p>Suppose the bank has a receivable of USD 120 and a liability of USD 100 on one path. Under a single bilateral agreement the positive part is USD 20. Under two separate agreements it is USD 120 on the first and zero on the second. Use the <a href="results.html#directional-risk">directional keys</a> to keep these groups separate.</p>
+<h2 id="credit-inputs">Credit inputs</h2>
+<p><code>Participant.credit</code> optionally stores a <code>CreditData</code> snapshot. Loading a snapshot does not automatically apply it to a calculation. Build a <code>CreditTerms</code> object for each participant whose default you want to model and pass the mapping to <code>network_risk</code> under <code>credit</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>as_of</code></td>
+<td>Python <code>datetime.date</code> giving the time origin. The caller aligns it with the market data.</td>
+</tr>
+<tr>
+<td><code>pillar_times</code></td>
+<td>Positive increasing vector of year fractions from that date</td>
+</tr>
+<tr>
+<td><code>input_type</code> and <code>values</code></td>
+<td><code>hazard_rates</code> for nonnegative annual intensities or <code>survival_probabilities</code> for nonincreasing probabilities in (0, 1]. One value per pillar.</td>
+</tr>
+<tr>
+<td><code>recovery</code></td>
+<td>Constant recovery fraction between 0 and 1 inclusive</td>
+</tr>
+</tbody>
+</table>
+<p><code>build_credit_terms(data)</code> converts the inputs into a piecewise-flat hazard curve and a recovery. The final hazard extends beyond the last pillar. The mapping key is the <strong>participant ID</strong>. For cleared trades, the funding spread uses the member’s participant ID, while <a href="results.html#cleared-margin">margin outputs</a> use the agreement ID.</p>
+<h2 id="a-portfolio-without-a-network">A portfolio without a network</h2>
+<p>For a one-sided exposure calculation, construct a <code>NettingSet</code> from a nonempty tuple of swaps or bonds directly. Group one or more sets into a <code>Counterparty</code> with a distinct <code>identifier</code>, <code>credit_curve</code> and <code>recovery_rate</code>. <a href="results.html#unilateral-cva">Unilateral CVA</a> keeps these sets separate.</p>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/src/openxva/network/bookings.py">Inspect the booking rules</a> · <a href="https://github.com/tmmergulhao/openxva/blob/main/output/jupyter-notebook/bilateral-trade-network.ipynb">Run the bilateral network notebook</a></p>
+    </article>
+    <footer>
+      <a rel="prev" href="products.html"><small>Previous</small>Products and cash flows</a>
+      <a rel="next" href="results.html"><small>Next</small>Risk and margin outputs</a>
+    </footer>
+  </main>
+  <nav id="outline" aria-label="On this page">
+    <div class="group">On this page</div>
+    <a href="#network-records">Network records</a>
+    <a href="#what-can-net">What can net</a>
+    <a href="#credit-inputs">Credit inputs</a>
+    <a href="#a-portfolio-without-a-network">A portfolio without a network</a>
+  </nav>
+</div>
+<dialog id="finder" aria-label="Search documentation">
+  <div class="search-row">
+    <input type="search" id="query" aria-label="Search by topic, field or API name" placeholder="Search by topic, field or API name" autocomplete="off">
+    <button type="button" id="close">Close</button>
+  </div>
+  <div id="count" role="status"></div>
+  <div id="matches"></div>
+</dialog>
+</body>
+</html>

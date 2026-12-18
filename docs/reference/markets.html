@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Markets and scenarios · OpenXVA documentation</title>
+  <meta name="description" content="Markets and scenarios in the OpenXVA data guide for quantitative researchers.">
+  <link rel="stylesheet" href="guide.css">
+  <script defer src="lookup.js"></script>
+  <script defer src="guide.js"></script>
+</head>
+<body>
+<a href="#content" class="skip">Skip to content</a>
+<header>
+  <div class="bar">
+    <a class="brand" href="../index.html" aria-label="OpenXVA homepage">
+      <svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><path fill="#61e9ff" d="M0 0h7v5h5v6H6V6H0zm0 22v-6h6v-5h6v6H7v5z"/><path fill="#ff76b7" d="M26 0h-7v5h-5v6h6V6h6zm0 22v-6h-6v-5h-6v6h5v5z"/></svg>
+      OpenXVA
+    </a>
+    <a class="guide-title" href="index.html">Documentation</a>
+    <button id="search" type="button" aria-label="Search documentation" aria-haspopup="dialog" hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <span>Search documentation</span><kbd>/</kbd>
+    </button>
+    <a class="repo" href="https://github.com/tmmergulhao/openxva">GitHub</a>
+  </div>
+</header>
+<div class="layout">
+  <nav aria-label="Documentation" id="chapters">
+    <button type="button" id="menu" aria-expanded="true" aria-controls="links" hidden>Contents<span>Markets and scenarios</span></button>
+    <div id="links">
+      <div class="group">Getting started</div>
+      <a href="index.html">Overview</a>
+      <a href="walkthrough.html">Your first risk calculation</a>
+      <div class="group">Data model</div>
+      <a href="markets.html" aria-current="page">Markets and scenarios</a>
+      <a href="products.html">Products and cash flows</a>
+      <a href="bookings.html">Trades and agreements</a>
+      <a href="results.html">Risk and margin outputs</a>
+      <div class="group">Files</div>
+      <a href="configuration.html">JSON configuration</a>
+      <a href="datasets.html">Termination datasets</a>
+      <a href="research.html">Flow MVA exports</a>
+      <div class="group">Reference</div>
+      <a href="api.html">Python API</a>
+    </div>
+  </nav>
+  <main id="content" tabindex="-1">
+    <div class="crumb">Data model <span>/</span> Markets and scenarios</div>
+    <article>
+<h1 id="markets-and-scenarios">Markets and scenarios</h1>
+<p>A run needs an initial discount curve, a model and a grid of event times. You can reuse the same simulated factors across trades. Keep the time origin and currency consistent across every input.</p>
+<h2 id="initial-curve">Initial curve</h2>
+<p><a href="api.html#pillarcurve"><code>PillarCurve</code></a> converts market inputs into discount factors. Use the strings below exactly.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Representation</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pillar_times</code></td>
+<td>Vector of length <code>K &gt; 0</code></td>
+<td>Finite, positive, strictly increasing years</td>
+</tr>
+<tr>
+<td><code>quotes</code></td>
+<td>Vector of length <code>K</code></td>
+<td>Finite quotes aligned with the pillars</td>
+</tr>
+<tr>
+<td><code>quote_type</code></td>
+<td><code>"discount_factor"</code> by default</td>
+<td>Each quote must be positive</td>
+</tr>
+<tr>
+<td><code>quote_type</code></td>
+<td><code>"zero_rate"</code></td>
+<td>Continuously compounded decimal zero rates, which may be negative</td>
+</tr>
+</tbody>
+</table>
+<p>The curve anchors the time-zero discount factor at one, interpolates its logarithm linearly and extends the last log slope beyond the final pillar. <code>CallableCurve(parameters, discount_fn)</code> lets you supply a function of parameters and maturity instead.</p>
+<p>With JAX, the choice of quote determines the derivative. The following example differentiates a USD 100 repayment with respect to a <strong>decimal zero rate</strong>. The result for a one-basis-point increase is a first-order approximation to the change in value.</p>
+<pre><code class="language-python">import jax
+import jax.numpy as jnp
+from openxva.market import PillarCurve
+
+jax.config.update(&quot;jax_enable_x64&quot;, True)
+
+
+def price(quotes):
+    curve = PillarCurve([1.0], quotes, &quot;zero_rate&quot;)
+    return 100.0 * curve.discount(1.0)
+
+
+change = jax.grad(price)(jnp.array([0.03]))[0] * 1e-4
+print(f&quot;{change:.6f} USD&quot;)  # -0.009704 USD
+</code></pre>
+<p>A swap quote would require a mapping from the quoted instrument to the curve. This calculation differentiates the supplied pillar directly.</p>
+<h2 id="simulation-grids">Simulation grids</h2>
+<p><code>build_simulation_grid</code> merges zero, requested valuation dates, relevant fixing times and optional extra times. Provide increasing nonnegative valuation dates and one fixing vector per swap in portfolio order. Input times within the default tolerance of <code>1e-12</code> years can share a grid index.</p>
+<table>
+<thead>
+<tr>
+<th><code>SimulationGrid</code> field</th>
+<th>Shape</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>times</code></td>
+<td><code>(G,)</code></td>
+<td>Ordered simulation times, starting at zero</td>
+</tr>
+<tr>
+<td><code>valuation_indices</code></td>
+<td><code>(V,)</code></td>
+<td>Positions of the requested dates in <code>times</code></td>
+</tr>
+<tr>
+<td><code>fixing_indices</code></td>
+<td>Tuple of vectors</td>
+<td>One index per coupon in each supplied fixing vector</td>
+</tr>
+</tbody>
+</table>
+<p>A fixing beyond the valuation horizon gets <code>-1</code>. Mask the sentinel before indexing. In Python, indexing directly with <code>-1</code> would select the last simulated state.</p>
+<h2 id="from-factors-to-values">From factors to values</h2>
+<p><code>simulate(model, grid.times, n_paths, key)</code> uses exact Gaussian transitions for the two G2++ factors. The <a href="configuration.html">settings file</a> supplies model parameters and the seed used to create <code>jax.random.key</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Array</th>
+<th>Shape</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SimulationResult.times</code></td>
+<td><code>(G,)</code></td>
+<td>Grid years</td>
+</tr>
+<tr>
+<td><code>SimulationResult.factors</code></td>
+<td><code>(P, G, 2)</code></td>
+<td>Two factor levels at each grid time on each of <code>P</code> paths</td>
+</tr>
+<tr>
+<td><code>g2pp_path_discounts(...)</code></td>
+<td><code>(P, G)</code></td>
+<td>Money-market discount factors from time zero</td>
+</tr>
+<tr>
+<td><code>swap_mtm_paths(...)</code>, <code>bond_mtm_paths(...)</code></td>
+<td><code>(P, V)</code></td>
+<td>Clean values after events on each requested date</td>
+</tr>
+</tbody>
+</table>
+<p><code>ScenarioDiscountCurve</code> binds a single pair of factors to a scalar valuation time and the initial curve. Pass an absolute maturity at or after that time to <code>discount</code>. Path discounting integrates the deterministic shift exactly and the centred factors by the trapezoidal rule. Refine the grid to check discounting accuracy.</p>
+<p><a href="https://github.com/tmmergulhao/openxva/blob/main/docs/g2pp.md">Read the G2++ derivation</a></p>
+    </article>
+    <footer>
+      <a rel="prev" href="walkthrough.html"><small>Previous</small>Your first risk calculation</a>
+      <a rel="next" href="products.html"><small>Next</small>Products and cash flows</a>
+    </footer>
+  </main>
+  <nav id="outline" aria-label="On this page">
+    <div class="group">On this page</div>
+    <a href="#initial-curve">Initial curve</a>
+    <a href="#simulation-grids">Simulation grids</a>
+    <a href="#from-factors-to-values">From factors to values</a>
+  </nav>
+</div>
+<dialog id="finder" aria-label="Search documentation">
+  <div class="search-row">
+    <input type="search" id="query" aria-label="Search by topic, field or API name" placeholder="Search by topic, field or API name" autocomplete="off">
+    <button type="button" id="close">Close</button>
+  </div>
+  <div id="count" role="status"></div>
+  <div id="matches"></div>
+</dialog>
+</body>
+</html>
