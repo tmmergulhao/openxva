@@ -1,0 +1,131 @@
+:root {
+  color-scheme: dark;
+  --ink: #f0f2fc;
+  --muted: #b7c2db;
+  --line: #323b55;
+  --cyan: #76e7f6;
+  --pink: #ff97c9;
+  background: #0b1024;
+  color: var(--ink);
+  font: 16px/1.55 system-ui, sans-serif;
+  scroll-padding-top: 24px;
+}
+* { box-sizing: border-box }
+body, h1, h2, h3, p, dl, dd { margin: 0 }
+header, section, footer { width: min(1060px, 90%); margin-inline: auto }
+header, nav, footer, .brand, .links, .section-head, .scroll-controls { display: flex; align-items: center }
+header, footer, .section-head { justify-content: space-between; gap: 18px }
+header, footer { padding: 20px 0; font-size: 14px }
+header { border-bottom: 1px solid var(--line) }
+nav, .links { flex-wrap: wrap; gap: 12px 24px }
+.brand { gap: 10px; font-weight: 700; font-size: 17px }
+a { color: var(--cyan); text-decoration: none }
+header a, .lesson { color: inherit }
+a:hover { text-decoration: underline; text-underline-offset: 4px }
+:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px }
+p, dd, nav, footer { color: var(--muted) }
+h1, h2, h3 { line-height: 1.15; text-wrap: balance; letter-spacing: -.036em }
+h1 { font-size: clamp(2rem, 4.1vw, 3.5rem); margin: 4px auto 18px }
+h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); margin-bottom: 22px }
+h3 { font-size: clamp(1.15rem, 2vw, 1.4rem); margin-bottom: 9px }
+small, .ongoing, .output { font-family: ui-monospace, monospace }
+small { display: block; color: var(--cyan); font-size: 12px; letter-spacing: .09em; text-transform: uppercase; margin-bottom: 10px }
+.hero { text-align: center; padding: 6px 0 27px }
+.hero p { width: min(790px, 90%); margin: 9px auto 0; text-wrap: pretty }
+.market, .mark { position: relative }
+.mark { width: min(480px, 86%); margin: auto }
+.wordmark { display: block; width: 100%; height: auto }
+.wordmark>rect { fill: transparent }
+.market canvas { visibility: hidden; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+.market.live canvas { visibility: visible }
+.live .quotes { visibility: hidden }
+section { padding-block: 42px; border-top: 1px solid var(--line) }
+.featured { display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); align-items: center; gap: 36px; padding: 24px 28px; margin: 0 auto 38px; border: 1px solid #345065; border-left: 3px solid var(--cyan); border-radius: 8px; background: linear-gradient(115deg,#102538,#161d36 82%) }
+.featured h2 { font-size: 1.65rem; margin-bottom: 8px }
+.featured h2 a { color: var(--ink) }
+.featured h2 span, .lesson-link { color: var(--cyan) }
+.featured p, .lesson p { font-size: 15px }
+.portfolio { padding: 12px 0; margin: 17px 0; border-block: 1px solid #34445d; font-size: 14px }
+.portfolio > div { display: flex; justify-content: space-between; gap: 10px; padding-block: 2px }
+.portfolio dt, .output dt { color: var(--muted) }
+.portfolio dd, .output dd { color: var(--ink); font-variant-numeric: tabular-nums }
+.portfolio dd { font-weight: 550; text-align: right }
+.output { display: flex; gap: 12px 24px; justify-content: space-between; flex-wrap: wrap }
+.output dt { font: 13px system-ui, sans-serif }
+.output dd { font-size: clamp(16px,1.65vw,22px); letter-spacing: -.03em }
+.all-results { display: inline-block }
+.greeks { min-width: 0; margin: 0; padding: 16px; border: 1px solid var(--line); border-radius: 6px; background: #10182b }
+.greeks figcaption { display: inline-block; margin-right: 10px; font-weight: 650 }
+.greeks p { margin: 6px 0; font-size: 13px }
+.metric { display: inline-flex; gap: 3px; padding: 3px; background: #090f20; border-radius: 6px }
+.metric label { position: relative; padding: 5px 10px; border-radius: 4px; font-size: 13px; cursor: pointer }
+.metric input { position: absolute; inset: 0; opacity: 0; cursor: pointer }
+.metric label:has(:checked) { background: #204059; color: var(--cyan) }
+.metric label:has(:focus-visible) { outline: 2px solid var(--pink) }
+.gradient-tree { max-height: 17.5rem; overflow-y: auto; scrollbar-color: #617b99 #141d35; scrollbar-gutter: stable; border-block: 1px solid var(--line) }
+.gradient-tree table { width: 100%; border-spacing: 0; font-size: 13px; text-align: left }
+.gradient-tree th, .gradient-tree td { padding: 4px 5px; font-weight: 400 }
+.gradient-tree thead th { position: sticky; top: 0; z-index: 1; background: #1a2640; color: #cbd7ed; font-size: 12px }
+.gradient-tree :is(th, td):nth-child(n+2) { text-align: right; white-space: nowrap }
+.gradient-tree th[scope="rowgroup"] { padding-top: 8px; color: var(--pink); font: 600 13px ui-monospace, monospace }
+.gradient-tree th[scope="row"] { padding-left: 20px; background: linear-gradient(#435874,#435874) 8px 0/1px 100% no-repeat,linear-gradient(#435874,#435874) 8px 50%/7px 1px no-repeat }
+.gradient-tree tbody tr:last-child th[scope="row"] { background-size: 1px 50%, 7px 1px }
+.gradient-tree code, .gradient-tree samp { font: 12px ui-monospace, monospace; overflow-wrap: anywhere }
+.gradient-tree td { color: var(--muted) }
+.gradient-tree samp { color: var(--cyan) }
+.gradient-tree :is(.cva, .mva),
+.greeks:has(input[value="cva"]:checked) .total,
+.greeks:has(input[value="mva"]:checked) .total { display: none }
+.greeks:has(input[value="cva"]:checked) .cva,
+.greeks:has(input[value="mva"]:checked) .mva { display: inline }
+.all-results { margin-top: 9px; font-size: 13px }
+@media (max-width: 540px) {
+  .portfolio { font-size: 13px }
+  .output { column-gap: 8px }
+  .output dt { font-size: 12px }
+  .greeks { padding: 10px }
+  .gradient-tree th, .gradient-tree td { padding-inline: 2px }
+  .gradient-tree td, .gradient-tree code, .gradient-tree samp { font-size: 11px }
+  .gradient-tree { scrollbar-gutter: auto }
+}
+.studies { max-height: 32rem; overflow-y: auto }
+article { display: grid; grid-template-columns: 1fr 150px; align-items: baseline; gap: 36px; border-top: 1px solid var(--line); padding: 21px 0 }
+article:last-child { padding-bottom: 2px }
+article > :last-child { justify-self: end; font-size: 14px }
+.ongoing { color: var(--pink) }
+.section-head { margin-bottom: 18px }
+.section-head h2 { margin: 0 }
+.scroll-controls { gap: 8px }
+[hidden] { display: none }
+button { background: #172139; color: var(--cyan); border: 1px solid var(--line); border-radius: 50%; width: 40px; height: 40px; font-size: 20px; cursor: pointer }
+button:disabled { opacity: .38; cursor: default }
+.lessons { display: grid; grid-auto-flow: column; grid-auto-columns: min(30%, 310px); gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 4px; padding: 6px 4px 14px; scrollbar-color: #556784 transparent }
+.lesson { display: flex; flex-direction: column; padding: 20px; background: #131b32; border: 1px solid var(--line); border-radius: 6px; scroll-snap-align: start }
+.lesson small { color: var(--pink); font-size: 11px }
+.lesson:hover { border-color: var(--cyan); text-decoration: none }
+.lesson-link { margin-top: auto; padding-top: 18px; font-size: 14px }
+.coverage, .split { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 45px }
+.coverage h3 { margin-bottom: 18px }
+.coverage dt { font-weight: 650; margin-top: 13px }
+.links { margin-top: 22px; font-size: 15px }
+pre { background: #141c32; border: 1px solid var(--line); padding: 16px; overflow-x: auto; border-radius: 6px; margin: 0 0 10px; font-size: 13px }
+.fine, details { font-size: 14px }
+summary { margin-top: 14px; cursor: pointer; color: var(--cyan) }
+details p { margin: 10px 0 }
+footer { border-top: 1px solid var(--line) }
+@media (max-width: 760px) {
+  header { flex-wrap: wrap; gap: 12px }
+  nav { gap: 8px 14px }
+  .lessons { grid-auto-columns: min(77vw,310px) }
+  .featured { grid-template-columns: minmax(0,1fr); gap: 15px; padding: 20px }
+  .coverage, .split { grid-template-columns: minmax(0, 1fr); gap: 24px }
+  .section-head { align-items: end }
+  section { padding-block: 30px }
+}
+@media (max-width: 540px) {
+  header { justify-content: center }
+  nav { justify-content: center; font-size: 13px }
+  article { grid-template-columns: 1fr; gap: 9px }
+  article > :last-child { justify-self: start }
+  .scroll-controls { gap: 4px }
+}

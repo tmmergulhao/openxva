@@ -4,88 +4,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Test XVA research ideas on synthetic portfolios with OpenXVA, a Python and JAX library for rates, exposure, counterparty credit and cleared margin.">
 <title>OpenXVA · XVA research in Python and JAX</title>
-<style>
-*{box-sizing:border-box}html{background:#0b1024;color:#f4f6ff;font:16px/1.6 system-ui,sans-serif;scroll-padding-top:25px}body,h1,h2,p{margin:0}
-header,section,footer{width:min(1080px,90%);margin:auto}header,nav,footer,.actions{display:flex;align-items:center;gap:26px}header,footer{justify-content:space-between;padding:22px 0}header{border-bottom:1px solid #272d44}
-a{color:inherit;text-decoration:none}a:hover{color:#61e9ff}nav,footer{font-size:14px;color:#c4cbe2}
-.brand{font-weight:700;display:flex;align-items:center;gap:10px}
-.hero{position:relative;isolation:isolate;text-align:center;padding:28px 0 60px;overflow:hidden}
-.market{position:relative}
-.mark{position:relative;width:min(740px,97%);margin:auto}
-.wordmark{display:block;width:100%;height:auto}
-.market canvas{visibility:hidden;width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
-.market.live canvas{visibility:visible}
-.live .quotes{visibility:hidden}
-.wordmark>rect{fill:transparent}
-h1{font-size:clamp(25px,3.2vw,42px);line-height:1.18;letter-spacing:-.04em;margin:18px auto}
-.hero p{max-width:680px;text-wrap:balance;margin:auto;color:#b2bdd9;font-size:18px}
-.actions{justify-content:center;gap:14px;margin-top:30px}
-.actions a{padding:11px 22px;border:1px solid #414963;border-radius:7px;font-size:15px;font-weight:600}
-.actions a:first-child{background:#61e9ff;color:#091329;border-color:transparent}
-.actions a:first-child:hover{background:#aaf5ff}
-
-section,footer{border-top:1px solid #2b324c}
-section{padding:48px 0 54px}
-h2,h3{letter-spacing:-.035em;line-height:1.22}
-h2{font-size:clamp(26px,3vw,34px);margin:8px 0 26px}
-h3{font-size:20px;margin:8px 0 10px}
-small,.number{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.12em;color:#ff89c6}
-.number,footer a,section a{color:#61e9ff}
-p{color:#bcc5df}
-section a:hover,footer a:hover{text-decoration:underline;text-underline-offset:4px}
-.workflows{display:grid;grid-template-columns:repeat(4,1fr);gap:26px}
-.workflows a{border-top:1px solid #39415e;padding-top:16px;color:inherit}
-.workflows a:hover{text-decoration:none;border-color:#61e9ff}
-.workflows a:hover h3{color:#61e9ff}
-.workflows p,.fine{font-size:15px}
-.more{margin-top:28px}
-.links{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:15px}
-.split{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:48px}
-pre{margin:0 0 12px;background:#131c36;border:1px solid #2e3855;padding:18px 20px;overflow:auto;color:#cbf8ff;font:14px/1.75 ui-monospace,monospace;border-radius:8px}
-code{font-family:ui-monospace,monospace;color:#dcf7ff}
-details{margin-top:20px}
-summary{cursor:pointer;color:#61e9ff}
-details p{margin:12px 0}
-dl{margin:0}
-dt{font-weight:650}
-dd{margin:3px 0 18px;color:#bcc5df}
-dd:last-child{margin-bottom:0}
-.research{border-left:2px solid #ff89c6;padding-left:24px;align-self:start}
-.research p+p{margin-top:20px}
-.research strong{display:block;margin-bottom:3px;color:#f4f6ff}
-#guides .links{justify-content:flex-start;gap:10px 30px}
-#guides h2{margin-bottom:18px}
-footer{flex-wrap:wrap}
-:focus-visible{outline:2px solid #ff89c6;outline-offset:5px}
-@media(max-width:980px){
-  .workflows{grid-template-columns:repeat(2,1fr)}
-  .split{grid-template-columns:minmax(0,1fr);gap:22px}
-}
-@media(max-width:740px){
-  header{flex-direction:column;gap:12px;padding:16px 0}
-  nav{gap:8px 18px;flex-wrap:wrap;justify-content:center;font-size:14px}
-  .hero{padding:30px 0 44px}
-  .hero p,h1{width:90%}
-  .hero p{font-size:16px}
-  .actions a{padding:10px 14px}
-  section{padding:34px 0}
-  .links{gap:10px 18px}
-  footer{gap:12px}
-  pre{font-size:13px;padding:14px}
-}
-@media(max-width:540px){
-  .workflows{grid-template-columns:1fr;gap:18px}
-  nav{gap:6px 12px;font-size:13px}
-  .actions{gap:10px}
-}
-</style>
+<link rel="stylesheet" href="assets/home.css">
 <header><a class="brand" href="#"><svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><path fill="#61e9ff" d="M0 0h7v5h5v6H6V6H0zm0 22v-6h6v-5h6v6H7v5z"/><path fill="#ff76b7" d="M26 0h-7v5h-5v6h6V6h6zm0 22v-6h-6v-5h-6v6h5v5z"/></svg>OpenXVA</a>
 <nav aria-label="Main">
+  <a href="#research">Research</a>
+  <a href="#learn">Tutorials</a>
+  <a href="#status">Project status</a>
+  <a href="reference/index.html">Docs</a>
   <a href="#start">Install</a>
-  <a href="#learn">Notebooks</a>
-  <a href="reference/index.html">Documentation</a>
-  <a href="#guides">Guides</a>
-  <a href="#status">Status</a>
   <a href="https://github.com/tmmergulhao/openxva">GitHub ↗</a>
 </nav></header>
 <main>
@@ -99,45 +25,124 @@ footer{flex-wrap:wrap}
 </div>
 
 <h1>XVA research in Python and JAX</h1>
-<p>OpenXVA is a research library for quantitative finance practitioners. Test XVA ideas and generate realistic synthetic data for interest rates, portfolio exposure and margin.</p>
-<div class="actions">
-  <a href="#start">Get started ↓</a>
-  <a href="#learn">View notebooks</a>
-</div>
+<p>Counterparty credit risk and funding costs can change the price of a derivatives trade. OpenXVA lets you study these valuation adjustments (XVA) by varying the portfolio, netting agreements and margin assumptions.</p>
 </div>
 
+<section class="featured" aria-labelledby="aad-title">
+  <div class="case-study">
+    <small>Featured tutorial</small>
+    <h2 id="aad-title"><a href="reference/aad.html">Fast AAD for CVA and MVA <span>→</span></a></h2>
+    <p>Run reproducible experiments without proprietary trading data. OpenXVA registers curves, models and credit terms as <a href="reference/pytrees.html">JAX PyTrees</a>, so you can differentiate a price directly with respect to its inputs.</p>
+    <dl class="portfolio">
+      <div><dt>Synthetic USD swaps</dt><dd>40 bilateral · 40 cleared</dd></div>
+      <div><dt>Gross notional</dt><dd>$4bn per account</dd></div>
+      <div><dt>Maturities</dt><dd>1–30 years</dd></div>
+      <div><dt>G2++ simulation</dt><dd>4,096 paths</dd></div>
+    </dl>
+    <dl class="output">
+      <div><dt>Bilateral CVA · USD</dt><dd>1,435,941.60</dd></div>
+      <div><dt>Cleared MVA · USD</dt><dd>1,761,301.89</dd></div>
+    </dl>
+  </div>
+  <figure class="greeks">
+    <figcaption>34 sensitivities</figcaption>
+    <div class="metric" role="radiogroup" aria-label="Valuation adjustment">
+      <label><input type="radio" name="charge" value="total" checked>CVA + MVA</label>
+      <label><input type="radio" name="charge" value="cva">CVA</label>
+      <label><input type="radio" name="charge" value="mva">MVA</label>
+    </div>
+    <p>First-order change in USD · scroll for all inputs</p>
+    <div class="gradient-tree" role="region" aria-label="Scroll through all 34 sensitivities" tabindex="0">
+      <table>
+        <thead><tr><th>Input field</th><th>Increase</th><th>Δ USD</th></tr></thead>
+        <tbody>
+          <tr><th scope="rowgroup" colspan="3">curve.quotes · zero rates</th></tr>
+          <tr data-field="curve.parallel"><th scope="row"><code>Parallel shift</code></th><td>1 bp</td><td><samp class="total">-24,770.81</samp><samp class="cva">-20,943.39</samp><samp class="mva">-3,827.41</samp></td></tr>
+          <tr data-field="curve.quotes[0]"><th scope="row"><code>6M</code></th><td>1 bp</td><td><samp class="total">+59.53</samp><samp class="cva">+59.18</samp><samp class="mva">+0.35</samp></td></tr>
+          <tr data-field="curve.quotes[1]"><th scope="row"><code>1Y</code></th><td>1 bp</td><td><samp class="total">+103.05</samp><samp class="cva">+102.50</samp><samp class="mva">+0.55</samp></td></tr>
+          <tr data-field="curve.quotes[2]"><th scope="row"><code>2Y</code></th><td>1 bp</td><td><samp class="total">+122.20</samp><samp class="cva">+123.17</samp><samp class="mva">-0.98</samp></td></tr>
+          <tr data-field="curve.quotes[3]"><th scope="row"><code>3Y</code></th><td>1 bp</td><td><samp class="total">+598.83</samp><samp class="cva">+594.25</samp><samp class="mva">+4.58</samp></td></tr>
+          <tr data-field="curve.quotes[4]"><th scope="row"><code>5Y</code></th><td>1 bp</td><td><samp class="total">+174.95</samp><samp class="cva">+210.12</samp><samp class="mva">-35.18</samp></td></tr>
+          <tr data-field="curve.quotes[5]"><th scope="row"><code>7Y</code></th><td>1 bp</td><td><samp class="total">+2,028.44</samp><samp class="cva">+2,011.16</samp><samp class="mva">+17.28</samp></td></tr>
+          <tr data-field="curve.quotes[6]"><th scope="row"><code>10Y</code></th><td>1 bp</td><td><samp class="total">-1,894.98</samp><samp class="cva">-1,624.33</samp><samp class="mva">-270.65</samp></td></tr>
+          <tr data-field="curve.quotes[7]"><th scope="row"><code>12Y</code></th><td>1 bp</td><td><samp class="total">+1,961.92</samp><samp class="cva">+1,969.73</samp><samp class="mva">-7.81</samp></td></tr>
+          <tr data-field="curve.quotes[8]"><th scope="row"><code>15Y</code></th><td>1 bp</td><td><samp class="total">-2,983.55</samp><samp class="cva">-2,509.87</samp><samp class="mva">-473.68</samp></td></tr>
+          <tr data-field="curve.quotes[9]"><th scope="row"><code>20Y</code></th><td>1 bp</td><td><samp class="total">-4,267.96</samp><samp class="cva">-3,619.64</samp><samp class="mva">-648.31</samp></td></tr>
+          <tr data-field="curve.quotes[10]"><th scope="row"><code>25Y</code></th><td>1 bp</td><td><samp class="total">+15.04</samp><samp class="cva">+269.02</samp><samp class="mva">-253.99</samp></td></tr>
+          <tr data-field="curve.quotes[11]"><th scope="row"><code>30Y</code></th><td>1 bp</td><td><samp class="total">-20,688.27</samp><samp class="cva">-18,528.70</samp><samp class="mva">-2,159.57</samp></td></tr>
+        </tbody>
+        <tbody>
+          <tr><th scope="rowgroup" colspan="3">credit · hazard rates and recovery</th></tr>
+          <tr data-field="credit.parallel"><th scope="row"><code>Parallel shift</code></th><td>1 bp</td><td><samp class="total">+8,068.17</samp><samp class="cva">+8,068.17</samp><samp class="mva">+0.00</samp></td></tr>
+          <tr data-field="credit.curve.hazard_rates[0]"><th scope="row"><code>0–1Y</code></th><td>1 bp</td><td><samp class="total">+346.64</samp><samp class="cva">+346.64</samp><samp class="mva">+0.00</samp></td></tr>
+          <tr data-field="credit.curve.hazard_rates[1]"><th scope="row"><code>1–3Y</code></th><td>1 bp</td><td><samp class="total">+1,126.41</samp><samp class="cva">+1,126.41</samp><samp class="mva">+0.00</samp></td></tr>
+          <tr data-field="credit.curve.hazard_rates[2]"><th scope="row"><code>3–5Y</code></th><td>1 bp</td><td><samp class="total">+1,108.72</samp><samp class="cva">+1,108.72</samp><samp class="mva">+0.00</samp></td></tr>
+          <tr data-field="credit.curve.hazard_rates[3]"><th scope="row"><code>5–7Y</code></th><td>1 bp</td><td><samp class="total">+990.30</samp><samp class="cva">+990.30</samp><samp class="mva">+0.00</samp></td></tr>
+          <tr data-field="credit.curve.hazard_rates[4]"><th scope="row"><code>7–10Y</code></th><td>1 bp</td><td><samp class="total">+1,281.10</samp><samp class="cva">+1,281.10</samp><samp class="mva">+0.00</samp></td></tr>
+          <tr data-field="credit.curve.hazard_rates[5]"><th scope="row"><code>10–15Y</code></th><td>1 bp</td><td><samp class="total">+1,508.41</samp><samp class="cva">+1,508.41</samp><samp class="mva">+0.00</samp></td></tr>
+          <tr data-field="credit.curve.hazard_rates[6]"><th scope="row"><code>15–20Y</code></th><td>1 bp</td><td><samp class="total">+932.44</samp><samp class="cva">+932.44</samp><samp class="mva">+0.00</samp></td></tr>
+          <tr data-field="credit.curve.hazard_rates[7]"><th scope="row"><code>20–30Y</code></th><td>1 bp</td><td><samp class="total">+774.14</samp><samp class="cva">+774.14</samp><samp class="mva">+0.00</samp></td></tr>
+          <tr data-field="credit.recovery"><th scope="row"><code>recovery</code></th><td>1 pp</td><td><samp class="total">-23,932.36</samp><samp class="cva">-23,932.36</samp><samp class="mva">+0.00</samp></td></tr>
+        </tbody>
+        <tbody>
+          <tr><th scope="rowgroup" colspan="3">model · G2++</th></tr>
+          <tr data-field="model.sigma1"><th scope="row"><code>sigma1</code></th><td>1 bp</td><td><samp class="total">+32,647.92</samp><samp class="cva">+15,254.63</samp><samp class="mva">+17,393.29</samp></td></tr>
+          <tr data-field="model.sigma2"><th scope="row"><code>sigma2</code></th><td>1 bp</td><td><samp class="total">+1,424.62</samp><samp class="cva">+85.80</samp><samp class="mva">+1,338.82</samp></td></tr>
+          <tr data-field="model.rho"><th scope="row"><code>rho</code></th><td>0.01</td><td><samp class="total">+11,932.26</samp><samp class="cva">+4,292.44</samp><samp class="mva">+7,639.82</samp></td></tr>
+          <tr data-field="model.alpha1"><th scope="row"><code>alpha1</code></th><td>0.01/yr</td><td><samp class="total">-203,912.98</samp><samp class="cva">-116,347.98</samp><samp class="mva">-87,565.00</samp></td></tr>
+          <tr data-field="model.alpha2"><th scope="row"><code>alpha2</code></th><td>0.01/yr</td><td><samp class="total">-2,714.11</samp><samp class="cva">+403.66</samp><samp class="mva">-3,117.77</samp></td></tr>
+          <tr data-field="model.theta1"><th scope="row"><code>theta1</code></th><td>1 bp</td><td><samp class="total">+0.00</samp><samp class="cva">+0.00</samp><samp class="mva">+0.00</samp></td></tr>
+          <tr data-field="model.theta2"><th scope="row"><code>theta2</code></th><td>1 bp</td><td><samp class="total">+0.00</samp><samp class="cva">+0.00</samp><samp class="mva">+0.00</samp></td></tr>
+          <tr data-field="model.g10"><th scope="row"><code>g10</code></th><td>1 bp</td><td><samp class="total">+0.00</samp><samp class="cva">+0.00</samp><samp class="mva">+0.00</samp></td></tr>
+          <tr data-field="model.g20"><th scope="row"><code>g20</code></th><td>1 bp</td><td><samp class="total">+0.00</samp><samp class="cva">+0.00</samp><samp class="mva">+0.00</samp></td></tr>
+        </tbody>
+        <tbody>
+          <tr><th scope="rowgroup" colspan="3">Portfolio and funding</th></tr>
+          <tr data-field="notional"><th scope="row"><code>notional</code></th><td>$1m each</td><td><samp class="total">+799.31</samp><samp class="cva">+358.99</samp><samp class="mva">+440.33</samp></td></tr>
+          <tr data-field="funding"><th scope="row"><code>funding</code></th><td>1 bp</td><td><samp class="total">+11,742.01</samp><samp class="cva">+0.00</samp><samp class="mva">+11,742.01</samp></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <a class="all-results" href="reference/aad.html#separate-cva-from-mva">Compare all three columns →</a>
+  </figure>
+</section>
+
+<section id="research">
+  <h2>Research notebooks</h2>
+  <div class="studies" tabindex="0" role="region" aria-label="Research notebook list">
+    <article><div><h3>Can machine learning deliver an XVA quote in time to trade?</h3><p>We use Optax to train a neural network on simulated XVA prices. How quickly can it quote a new portfolio, and how closely does its price match Monte Carlo repricing?</p></div><span class="ongoing">In development</span></article>
+    <article><div><h3>What is tomorrow’s client flow worth in today’s swap quote?</h3><p>In one synthetic scenario, future flow raised the desk’s funding cost by about $15,200 while reducing a new swap’s incremental cost by about $5,980. Explore how fill rates and trade direction change the result.</p></div><a href="https://github.com/tmmergulhao/openxva/blob/main/research/flow_mva.ipynb">Read the study ↗</a></article>
+  </div>
+</section>
+
 <section id="learn">
-  <small>RESEARCH NOTEBOOKS</small>
-  <h2>From trade valuation to margin funding</h2>
-  <div class="workflows">
-    <a href="https://github.com/tmmergulhao/openxva/blob/main/output/jupyter-notebook/tutorials/01-trades-and-pricing.ipynb">
-      <span class="number">01 / PRICING</span>
-      <h3>Value a trade ↗</h3>
-      <p>Build a swap and follow its cash flows as simulated interest rates change.</p>
-    </a>
-    <a href="https://github.com/tmmergulhao/openxva/blob/main/output/jupyter-notebook/tutorials/02-portfolio-exposure.ipynb">
-      <span class="number">02 / EXPOSURE</span>
-      <h3>Net a portfolio ↗</h3>
-      <p>Net two swaps and track how the portfolio’s expected exposure changes over time.</p>
-    </a>
-    <a href="https://github.com/tmmergulhao/openxva/blob/main/output/jupyter-notebook/tutorials/03-credit-and-cva.ipynb">
-      <span class="number">03 / CREDIT</span>
-      <h3>Calculate CVA ↗</h3>
-      <p>Combine exposure with default probabilities and measure credit sensitivities.</p>
-    </a>
-    <a href="https://github.com/tmmergulhao/openxva/blob/main/output/jupyter-notebook/tutorials/04-ccp-margin-and-mva.ipynb">
-      <span class="number">04 / CLEARING</span>
-      <h3>Estimate MVA ↗</h3>
-      <p>Clear a swap through a central counterparty and estimate the cost of funding initial margin.</p>
-    </a>
+  <small>Tutorials</small>
+  <div class="section-head"><h2>From trade valuation to margin funding</h2>
+    <div class="scroll-controls" hidden><button type="button" aria-label="Previous tutorial" aria-controls="lessons">←</button><button type="button" aria-label="Next tutorial" aria-controls="lessons">→</button></div>
   </div>
-  <div class="links more">
-    <a href="https://github.com/tmmergulhao/openxva/blob/main/output/jupyter-notebook/g2pp-rates-workflow.ipynb">G2++ rates</a>
-    <a href="https://github.com/tmmergulhao/openxva/blob/main/output/jupyter-notebook/netting-set-exposure.ipynb">Exposure sensitivities</a>
-    <a href="https://github.com/tmmergulhao/openxva/blob/main/output/jupyter-notebook/cva-rates-sensitivities.ipynb">CVA sensitivities</a>
-    <a href="https://github.com/tmmergulhao/openxva/blob/main/output/jupyter-notebook/bilateral-trade-network.ipynb">Bilateral trade network</a>
-    <a href="https://github.com/tmmergulhao/openxva/tree/main/output/jupyter-notebook/object-tutorials">16 API tutorials ↗</a>
+  <div id="lessons" class="lessons">
+    <a class="lesson" href="https://github.com/tmmergulhao/openxva/blob/main/output/jupyter-notebook/g2pp-rates-workflow.ipynb"><small>G2++ and sensitivities</small><h3>From rate paths to floating-leg Greeks</h3><p>Follow one coupon from reset to payment and differentiate its value with respect to the initial curve.</p><span class="lesson-link">Open notebook ↗</span></a>
+    <a class="lesson" href="https://github.com/tmmergulhao/openxva/blob/main/output/jupyter-notebook/tutorials/02-portfolio-exposure.ipynb"><small>Portfolio exposure</small><h3>When do two swaps offset?</h3><p>Move a hedge between agreements and see how legal netting changes the exposure profile.</p><span class="lesson-link">Open notebook ↗</span></a>
+    <a class="lesson" href="https://github.com/tmmergulhao/openxva/blob/main/output/jupyter-notebook/tutorials/03-credit-and-cva.ipynb"><small>Counterparty credit</small><h3>Reconstruct a CVA charge</h3><p>Combine discounted exposure, interval default probabilities and recovery to price a credit loss.</p><span class="lesson-link">Open notebook ↗</span></a>
+    <a class="lesson" href="https://github.com/tmmergulhao/openxva/blob/main/output/jupyter-notebook/tutorials/04-ccp-margin-and-mva.ipynb"><small>Clearing</small><h3>What does initial margin cost?</h3><p>Follow a swap into clearing and reconcile its funding charge to the margin account.</p><span class="lesson-link">Open notebook ↗</span></a>
   </div>
+</section>
+
+<section id="status">
+  <small>Project status</small><h2>What you can model today</h2>
+  <div class="coverage">
+    <div><h3>Models, products and credit</h3>
+      <dl><dt>Stochastic rates</dt><dd>Two-factor G2++ in the core library. The client-flow CVA example also includes a Ho–Lee lattice.</dd>
+      <dt>Product pricers</dt><dd>Zero-coupon and fixed-coupon bonds, fixed and floating legs, and interest-rate swaps under a single curve.</dd>
+      <dt>Credit inputs</dt><dd>Dated hazard rates or survival probabilities, piecewise-flat hazard curves and recovery.</dd></dl>
+    </div>
+    <div><h3>Exposure and valuation adjustments</h3>
+      <dl><dt>Exposure</dt><dd>Pathwise mark-to-market, agreement-level netting, and positive and negative exposure profiles.</dd>
+      <dt>Counterparty credit</dt><dd>Unilateral CVA under independent default and constant recovery. Directional CVA and DVA attribution by participant.</dd>
+      <dt>Cleared margin</dt><dd>Variation margin, pooled or conditional initial margin, and a research estimate of funding MVA.</dd></dl>
+    </div>
+  </div>
+  <div id="guides" class="links"><a href="reference/pytrees.html">Registered PyTrees and differentiable inputs →</a><a href="reference/index.html">Data guide and API →</a></div>
 </section>
 
 <section id="start" class="split">
@@ -161,47 +166,8 @@ JAX_ENABLE_X64=1 uv run python examples/unilateral_cva.py</code></pre>
   </div>
 </section>
 
-<section id="status">
-  <small>PROJECT STATUS</small>
-  <h2>What you can model today</h2>
-  <div class="split">
-    <dl>
-      <dt>Interest rates and pricing</dt>
-      <dd>Simulate G2++ rate paths, price bonds and swaps, and use JAX to differentiate supported pricing and risk inputs.</dd>
-      <dt>Counterparty risk</dt>
-      <dd>Net trades by agreement, compute expected exposure and unilateral credit valuation adjustment (CVA), and attribute CVA and debit valuation adjustment (DVA) by participant.</dd>
-      <dt>Cleared margin · research prototype</dt>
-      <dd>Model variation margin, compare pooled and conditional initial margin, and estimate margin valuation adjustment (MVA) on an existing cleared portfolio.</dd>
-    </dl>
-    <div class="research">
-      <p><strong>In development · future client flow</strong>How would new client trades change the cost of funding margin on today’s portfolio? Current <a href="https://github.com/tmmergulhao/openxva/blob/main/examples/client_flow_portfolio.py">client-flow experiments</a> examine CVA. Extending that work to MVA is the next research step.</p>
-      <p><strong>Planned · bring your own data</strong>Today you construct trades and agreements in Python. The goal is to import your own portfolios, Credit Support Annex (CSA) terms and franchise data, including client activity and trading patterns.</p>
-      <p class="fine">Synthetic results depend on the inputs and assumptions. The current workflow uses one currency and one curve. CVA assumes independent default and constant recovery. <a href="https://github.com/tmmergulhao/openxva/blob/main/README.md#scope-and-assumptions">Review model limits ↗</a></p>
-    </div>
-  </div>
-</section>
-
-<section id="guides">
-  <small>DOCUMENTATION</small>
-  <h2>Models and conventions</h2>
-  <ul>
-    <li><a href="reference/aad.html">Notebook tutorial · Fast AAD for CVA and MVA</a> — see both charges, inspect the JAX gradients and compare them with repricing.</li>
-    <li><a href="reference/pytrees.html">PyTree catalogue</a> — registered classes, numerical leaves and static metadata.</li>
-  </ul>
-  <div class="links">
-    <a href="reference/index.html">Data guide and Python API</a>
-    <a href="https://github.com/tmmergulhao/openxva/blob/main/docs/architecture.md">Architecture</a>
-    <a href="https://github.com/tmmergulhao/openxva/blob/main/docs/conventions.md">Financial conventions</a>
-    <a href="https://github.com/tmmergulhao/openxva/blob/main/docs/curves.md">Discount curves</a>
-    <a href="https://github.com/tmmergulhao/openxva/blob/main/docs/rates-products.md">Rates products</a>
-    <a href="https://github.com/tmmergulhao/openxva/blob/main/docs/g2pp.md">G2++ model</a>
-    <a href="https://github.com/tmmergulhao/openxva/blob/main/docs/rates-workflow.md">Rates workflow</a>
-    <a href="https://github.com/tmmergulhao/openxva/blob/main/docs/credit-and-cva.md">Credit and CVA</a>
-    <a href="https://github.com/tmmergulhao/openxva/blob/main/docs/trade-network.md">Trade networks and margin</a>
-    <a href="https://github.com/tmmergulhao/openxva/blob/main/docs/development-audit.md">Reproduction checks</a>
-  </div>
-</section>
 </main>
 <footer><span>OpenXVA · Research library</span><a href="https://github.com/tmmergulhao/openxva">View source on GitHub ↗</a></footer>
+<script src="assets/tutorial-scroll.js"></script>
 <script src="assets/paths.js"></script>
 </html>
