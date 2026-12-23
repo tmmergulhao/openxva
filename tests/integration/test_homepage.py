@@ -1,6 +1,7 @@
 """Check the static site's links against the checkout without network access."""
 
 import json
+import re
 from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
@@ -31,6 +32,41 @@ def test_aad_notebook_matches_rendered_tutorial() -> None:
         assert any(
             label in "".join(out["text"]) for cell in code for out in cell["outputs"]
         )
+
+
+def test_homepage_sensitivities_match_aad_notebook() -> None:
+    notebook = json.loads((SITE / "reference/aad-cva-mva.ipynb").read_text())
+    table = next(
+        text
+        for cell in notebook["cells"]
+        for output in cell.get("outputs", [])
+        if "CVA USD" in (text := "".join(output["text"])) and "MVA USD" in text
+    )
+    expected = {}
+    for line in table.splitlines()[1:]:
+        field, rest = line.split(maxsplit=1)
+        move, cva, mva, total = rest.rsplit(maxsplit=3)
+        expected[field] = (move, {"total": total, "cva": cva, "mva": mva})
+
+    html = (SITE / "index.html").read_text()
+    rows = re.findall(
+        r'<tr data-field="([^"]+)">.*?<td>([^<]+)</td><td>(.*?)</td>', html
+    )
+    assert len(rows) == len(expected) == 34
+    assert {field for field, _, _ in rows} == expected.keys()
+    assert all("pillar_times" not in field for field in expected)
+    for label in ("Bilateral CVA", "Cleared MVA"):
+        result = next(
+            line
+            for cell in notebook["cells"]
+            for output in cell.get("outputs", [])
+            for line in output["text"]
+            if line.startswith(label)
+        )
+        assert f"{label} · USD</dt><dd>{result.split()[-2]}</dd>" in html
+    for field, move, amounts in rows:
+        values = dict(re.findall(r'<samp class="(\w+)">([^<]+)</samp>', amounts))
+        assert (move, values) == expected[field]
 
 
 class Homepage(HTMLParser):

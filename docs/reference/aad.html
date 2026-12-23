@@ -54,7 +54,7 @@
     <div class="crumb">Tutorials <span>/</span> Fast AAD for CVA and MVA</div>
     <article>
 <h1 id="fast-aad-for-cva-and-mva">Fast AAD for CVA and MVA</h1>
-<p>How much does a one-basis-point rate move change the combined cost of credit and margin? Use adjoint algorithmic differentiation (AAD) to price two positions, split their sensitivities and check the answer by repricing.</p>
+<p>A desk hedges 40 bilateral USD swaps with 40 cleared swaps. How much credit and margin cost remains when the market values offset? Compute both charges, differentiate their sum with adjoint algorithmic differentiation (AAD), then split the sensitivities by charge.</p>
 <div class="nb-links">
 <a href="aad-cva-mva.ipynb" download>Download notebook (.ipynb)</a>
 <a href="#compute-the-charges-and-gradient">Jump to results</a>
@@ -62,8 +62,8 @@
 </div>
 
 <h2 id="set-up-the-two-accounts">Set up the two accounts</h2>
-<p>A bilateral account holds a one-year USD 1 million zero-coupon bond. A separate cleared account holds an identical bond. The first generates CVA, the second generates MVA. Both share the same market paths and the same notional parameter.</p>
-<p>Run the cells in order with Python 3.12 and OpenXVA installed. Use 64-bit arithmetic for the numerical checks.</p>
+<p>The desk has one uncollateralised bilateral netting set and a separate cleared account with full variation margin. Each hedge reverses the corresponding client swap on identical terms. The signed values cancel across the desk, but the contracts sit under different agreements. The desk bears counterparty credit risk on the client book and funds initial margin on the cleared book.</p>
+<p>Use Python 3.12 with OpenXVA installed. The portfolio, credit terms and funding spread are synthetic. All times are year fractions. A single USD curve drives discounting and floating-rate projections.</p>
 <div class="nb-cell"><div class="nb-input"><span class="nb-prompt">In [1]</span><pre><code class="language-python">from dataclasses import replace
 from time import perf_counter
 
@@ -79,58 +79,139 @@ from openxva.models import (
     g2pp_path_discounts,
     simulate,
 )
-from openxva.products import ZeroCouponBond
-from openxva.simulation import SimulationGrid
 
 jax.config.update(&quot;jax_enable_x64&quot;, True)</code></pre></div></div>
 
-<p>Keep the event grid and random key fixed. Sample exposure at each quarter’s midpoint and measure losses over the next 10 business days. All four windows end before redemption.</p>
-<div class="nb-cell"><div class="nb-input"><span class="nb-prompt">In [2]</span><pre><code class="language-python">edges = np.linspace(0.0, 1.0, 5)
-mid = (edges[:-1] + edges[1:]) / 2
-end = mid + 10 / 252
-times = np.unique(np.r_[np.linspace(0.0, 1.0, 25), mid, end])
-grid = SimulationGrid(jnp.array(times), jnp.arange(len(times)), ())
-start_index = np.searchsorted(times, mid)
-end_index = np.searchsorted(times, end)
-key = jax.random.key(17)
-curve = PillarCurve([0.5, 1.0], [0.03, 0.032], &quot;zero_rate&quot;)
-model = G2ppModel(0.1, 0.3, 0.0, 0.0, 0.01, 0.008, -0.3, 0.0, 0.0)
-credit = CreditTerms(PiecewiseFlatHazardCurve([1.0], [0.02]), 0.4)
-bond = ZeroCouponBond(1_000_000.0, 1.0)
-
-inputs = (curve, model, credit, bond.notional, 0.015)
-print(&quot;Exposure dates (years)&quot;, mid)
-print(&quot;Window ends    (years)&quot;, end.round(4))</code></pre></div><div class="nb-result"><span class="nb-prompt">Output</span><pre><samp>Exposure dates (years) [0.125 0.375 0.625 0.875]
-Window ends    (years) [0.1647 0.4147 0.6647 0.9147]</samp></pre></div></div>
+<p>Each row below contains four spot-starting swaps at one maturity. Positive sizes receive fixed and negative sizes pay fixed. Sizes are USD millions and fixed coupons are annual rates in basis points. Both legs pay semiannually. The four swaps in each row have USD 400 million gross notional. The final row leaves a net receiver position out to year 30.</p>
+<p>We can aggregate the cash flows before simulation. For each payment, sum the signed fixed coupons and the signed notionals still outstanding. Dividing by the gross notional of one account gives weights we can reuse when differentiating with respect to book size.</p>
+<div class="nb-cell"><div class="nb-input"><span class="nb-prompt">In [2]</span><pre><code class="language-python">tenors = np.array([1, 2, 3, 5, 7, 10, 12, 15, 20, 30])
+sizes = (
+    np.array(
+        [
+            [110, -90, 80, -120],
+            [125, -85, 110, -80],
+            [100, -120, 75, -105],
+            [150, -65, 100, -85],
+            [85, -95, 90, -130],
+            [145, -75, 120, -60],
+            [110, -95, 80, -115],
+            [130, -90, 110, -70],
+            [120, -70, 110, -100],
+            [165, -55, 105, -75],
+        ]
+    )
+    * 1e6
+)
+coupons = (
+    np.array(
+        [
+            [365, 392, 380, 349],
+            [360, 352, 340, 361],
+            [344, 310, 354, 368],
+            [346, 365, 351, 327],
+            [360, 357, 378, 351],
+            [368, 360, 350, 359],
+            [359, 371, 370, 352],
+            [376, 362, 351, 382],
+            [381, 388, 375, 341],
+            [357, 365, 372, 374],
+        ]
+    )
+    * 1e-4
+)
+gross = float(np.abs(sizes).sum())
+edges = np.arange(0.0, tenors[-1] + 0.5, 0.5)
+resets, payments = edges[:-1], edges[1:]
+active = payments[:, None] &lt;= tenors
+fixed_weights = jnp.asarray(0.5 * (active @ (sizes * coupons).sum(axis=1)) / gross)
+float_weights = jnp.asarray((active @ sizes.sum(axis=1)) / gross)
+print(f&quot;{sizes.size} client swaps and {sizes.size} cleared hedges&quot;)
+print(f&quot;Gross per account: USD {gross:,.0f}&quot;)</code></pre></div><div class="nb-result"><span class="nb-prompt">Output</span><pre><samp>40 client swaps and 40 cleared hedges
+Gross per account: USD 4,000,000,000</samp></pre></div></div>
 
 <h2 id="price-credit-and-margin">Price credit and margin</h2>
-<p>Simulate 2,048 risk-neutral G2++ paths. The bond stays positive before maturity, so its discounted value gives discounted positive exposure directly. For each quarter, multiply its mean by the default probability and loss given default.</p>
-<p>For the cleared bond, bring the end value back to the window start and subtract it from the current value. Pool those losses across paths at each date. Fund the positive part of the 99th percentile at 150 bp per year. This example assumes fixed inventory and pooled VaR margin. It excludes future trade flow and SIMM.</p>
-<div class="nb-cell"><div class="nb-input"><span class="nb-prompt">In [3]</span><pre><code class="language-python">def charges(curve, model, credit, notional, funding):
-    &quot;&quot;&quot;Return [CVA, MVA] in USD on shared risk-neutral paths.&quot;&quot;&quot;
-    paths = simulate(model, grid.times, 2048, key)
+<p>Simulate 4,096 G2++ paths with exact Gaussian factor transitions. The grid includes monthly integration points, every reset and each margin window. Path discounts integrate the stochastic short-rate component with the trapezoidal rule. Each semiannual interval uses midpoint exposure and a 10-business-day margin window. All windows end before the next payment.</p>
+<p>For each observation the next floating coupon has already reset. Keep today’s fixing constant across curve bumps and simulate later resets on each path. Subsequent floating coupons use forward rates. A projected floating payment discounted to the observation date is the difference of the start and end discount factors times its signed notional.</p>
+<p>For a future coupon the discount factor at its start is the previous payment’s discount factor. The first entry of the rolled array is always masked by the known fixing or by payment.</p>
+<div class="nb-cell"><div class="nb-input"><span class="nb-prompt">In [3]</span><pre><code class="language-python">curve = PillarCurve(
+    [0.5, 1.0, 2.0, 3.0, 5.0, 7.0, 10.0, 12.0, 15.0, 20.0, 25.0, 30.0],
+    [
+        0.037,
+        0.0355,
+        0.034,
+        0.0335,
+        0.034,
+        0.035,
+        0.036,
+        0.0365,
+        0.037,
+        0.0375,
+        0.037,
+        0.0365,
+    ],
+    &quot;zero_rate&quot;,
+)
+credit = CreditTerms(
+    PiecewiseFlatHazardCurve(
+        [1.0, 3.0, 5.0, 7.0, 10.0, 15.0, 20.0, 30.0],
+        [0.008, 0.010, 0.012, 0.014, 0.016, 0.018, 0.019, 0.020],
+    ),
+    0.4,
+)
+model = G2ppModel(0.1, 0.3, 0.0, 0.0, 0.01, 0.008, -0.3, 0.0, 0.0)
+inputs = (curve, model, credit, gross, 0.015)
+key = jax.random.key(17)
+mid = (resets + payments) / 2
+end = mid + 10 / 252
+assert np.all(end &lt; payments)
+times = np.unique(np.r_[np.arange(30 * 12 + 1) / 12, resets, mid, end])
+reset_index, start_index, end_index = np.searchsorted(times, [resets, mid, end])
+times = jnp.asarray(times)
+first_coupon = 1 / curve.discount(0.5) - 1
+n_paths = 4096
 
-    def path_values(factors):
-        prices = jax.vmap(
-            lambda t, state: g2pp_discount_factor(model, curve, t, bond.maturity, state)
-        )(grid.times, factors)
-        return jnp.where(grid.times &lt; bond.maturity, notional * prices, 0.0)
 
-    values = jax.vmap(path_values)(paths.factors)
+def book_value(curve, model, notional, t, state, fixed_coupon):
+    # All swaps share the same semiannual schedule until their respective maturities.
+    discounts = g2pp_discount_factor(model, curve, t, jnp.maximum(payments, t), state)
+    future = jnp.roll(discounts, 1) - discounts
+    floating_pv = jnp.where(resets &gt; t, future, fixed_coupon * discounts)
+    coupons = fixed_weights * discounts - float_weights * floating_pv
+    return notional * jnp.sum(jnp.where(payments &gt; t, coupons, 0.0))
+
+
+def account_values(curve, model, notional, factors):
+    def reset_coupon(t, state):
+        return 1 / g2pp_discount_factor(model, curve, t, t + 0.5, state) - 1
+
+    fixed = jax.vmap(reset_coupon)(resets, factors[reset_index])
+    fixed = fixed.at[0].set(first_coupon)
+    price = jax.vmap(book_value, in_axes=(None, None, None, 0, 0, 0))
+    start_values = price(curve, model, notional, mid, factors[start_index], fixed)
+    end_values = price(curve, model, notional, end, factors[end_index], fixed)
+    return start_values, end_values</code></pre></div></div>
+
+<p>Net the bilateral book before taking its positive part. CVA assumes default independent of rates, 40% recovery and no collateral. For the cleared book, reverse the client values and take the positive part of the pooled 99th percentile of discounted losses at each date. Fund this initial margin at 150 bp per year. The calculation uses a fixed portfolio and a midpoint approximation to both integrals.</p>
+<div class="nb-cell"><div class="nb-input"><span class="nb-prompt">In [4]</span><pre><code class="language-python">def charges(curve, model, credit, notional, funding):
+    paths = simulate(model, times, n_paths, key)
+    price_paths = jax.vmap(account_values, in_axes=(None, None, None, 0))
+    client, client_end = price_paths(curve, model, notional, paths.factors)
     discounts = g2pp_path_discounts(model, curve, paths)
-    discounted_ee = (discounts[:, start_index] * values[:, start_index]).mean(0)
-    pd = credit.curve.default_probability(edges[:-1], edges[1:])
-    cva = ((1 - credit.recovery) * pd * discounted_ee).sum()
-    # Every margin window ends before maturity, so no payment occurs within it.
-    future = discounts[:, end_index] * values[:, end_index]
-    loss = values[:, start_index] - future / discounts[:, start_index]
-    im = jnp.maximum(0, jnp.quantile(loss, 0.99, axis=0))
-    mva = funding * jnp.sum(jnp.diff(edges) * discounts[:, start_index].mean(0) * im)
+    d0, d1 = discounts[:, start_index], discounts[:, end_index]
+
+    discounted_ee = (d0 * jnp.maximum(client, 0.0)).mean(axis=0)
+    pd = credit.curve.default_probability(resets, payments)
+    cva = (1 - credit.recovery) * jnp.sum(pd * discounted_ee)
+
+    hedge, hedge_end = -client, -client_end
+    loss = hedge - (d1 / d0) * hedge_end
+    im = jnp.maximum(0.0, jnp.quantile(loss, 0.99, axis=0))
+    mva = funding * jnp.sum(jnp.diff(edges) * d0.mean(axis=0) * im)
     return jnp.stack((cva, mva))</code></pre></div></div>
 
 <h2 id="compute-the-charges-and-gradient">Compute the charges and gradient</h2>
 <p>Return a scalar total for reverse mode and keep both components with <code>has_aux=True</code>. One call to the compiled function gives the charges and all five input gradients. The first call includes compilation.</p>
-<div class="nb-cell"><div class="nb-input"><span class="nb-prompt">In [4]</span><pre><code class="language-python">def total(curve, model, credit, notional, funding):
+<div class="nb-cell"><div class="nb-input"><span class="nb-prompt">In [5]</span><pre><code class="language-python">def total(curve, model, credit, notional, funding):
     amounts = charges(curve, model, credit, notional, funding)
     return amounts.sum(), amounts
 
@@ -140,61 +221,171 @@ result = jax.block_until_ready(aad(*inputs))
 (value, amounts), (dc, dm, dh, db, df) = result
 print(f&quot;Bilateral CVA   {amounts[0]:&gt;12,.2f} USD&quot;)
 print(f&quot;Cleared MVA     {amounts[1]:&gt;12,.2f} USD&quot;)
-print(f&quot;Total cost      {value:&gt;12,.2f} USD&quot;)</code></pre></div><div class="nb-result"><span class="nb-prompt">Output</span><pre><samp>Bilateral CVA      11,507.15 USD
-Cleared MVA            34.40 USD
-Total cost         11,541.56 USD</samp></pre></div></div>
+print(f&quot;Total cost      {value:&gt;12,.2f} USD&quot;)</code></pre></div><div class="nb-result"><span class="nb-prompt">Output</span><pre><samp>Bilateral CVA   1,435,941.60 USD
+Cleared MVA     1,761,301.89 USD
+Total cost      3,197,243.49 USD</samp></pre></div></div>
 
 <h2 id="read-the-sensitivities">Read the sensitivities</h2>
-<p>JAX returns the curve, model and credit gradients in the same PyTree structures as their inputs. Select a field such as <code>dm.sigma1</code>. For decimal rates, multiply by <code>1e-4</code> to report the local change in USD per basis point. A positive number means the charge rises.</p>
-<p>To vary just one product field, pass <code>bond.notional</code> as a scalar. This keeps maturity and all event dates fixed and avoids reconstructing a validated product from derivative values.</p>
-<div class="nb-cell"><div class="nb-input"><span class="nb-prompt">In [5]</span><pre><code class="language-python">bp = 1e-4
-for name, derivative in [
-    (&quot;6M zero rate&quot;, dc.quotes[0]),
-    (&quot;1Y zero rate&quot;, dc.quotes[1]),
-    (&quot;G2++ sigma1&quot;, dm.sigma1),
-    (&quot;Default intensity&quot;, dh.curve.hazard_rates[0]),
-    (&quot;Funding spread&quot;, df),
-]:
-    print(f&quot;{name:&lt;19} {float(derivative * bp):+z11.5f} USD/bp&quot;)
-print(f&quot;Both notionals +1k {float(db * 1000):&gt;+11.5f} USD&quot;)</code></pre></div><div class="nb-result"><span class="nb-prompt">Output</span><pre><samp>6M zero rate           +0.00000 USD/bp
-1Y zero rate           -1.15416 USD/bp
-G2++ sigma1            +0.28934 USD/bp
-Default intensity     +56.96233 USD/bp
-Funding spread         +0.22935 USD/bp
-Both notionals +1k   +11.54156 USD</samp></pre></div></div>
+<p>For each zero rate and hazard rate, multiply the derivative by 0.0001 to estimate the USD change for a one-basis-point increase. The credit rows follow successive intervals. For example, the second hazard applies from year one to year three. Beyond the final date the last hazard extends flat.</p>
+<p>Keep all pillar dates fixed. A parallel shift adds one basis point to every quote of the same kind. Other moves apply individually. Recovery increases by one percentage point, correlation by 0.01, and mean reversion speeds by 0.01 per year. Increasing gross notional by USD 1 million per account scales every position proportionally.</p>
+<div class="nb-cell"><div class="nb-input"><span class="nb-prompt">In [6]</span><pre><code class="language-python">bp = 1e-4
+
+
+def sensitivity_rows(d_curve, d_model, d_credit, d_notional, d_funding):
+    # The last axis indexes market quotes, even with a leading charge axis.
+    rates = d_curve.quotes * bp
+    hazards = d_credit.curve.hazard_rates * bp
+    rows = [(&quot;curve.parallel&quot;, &quot;1 bp&quot;, rates.sum(axis=-1))]
+    for i, t in enumerate(curve.pillar_times):
+        rows.append((f&quot;curve.quotes[{i}]&quot;, &quot;1 bp&quot;, rates[..., i]))
+    rows.append((&quot;credit.parallel&quot;, &quot;1 bp&quot;, hazards.sum(axis=-1)))
+    for i, t in enumerate(credit.curve.pillar_times):
+        rows.append((f&quot;credit.curve.hazard_rates[{i}]&quot;, &quot;1 bp&quot;, hazards[..., i]))
+    return rows + [
+        (&quot;credit.recovery&quot;, &quot;1 pp&quot;, d_credit.recovery * 0.01),
+        (&quot;model.sigma1&quot;, &quot;1 bp&quot;, d_model.sigma1 * bp),
+        (&quot;model.sigma2&quot;, &quot;1 bp&quot;, d_model.sigma2 * bp),
+        (&quot;model.rho&quot;, &quot;0.01&quot;, d_model.rho * 0.01),
+        (&quot;model.alpha1&quot;, &quot;0.01/yr&quot;, d_model.alpha1 * 0.01),
+        (&quot;model.alpha2&quot;, &quot;0.01/yr&quot;, d_model.alpha2 * 0.01),
+        (&quot;model.theta1&quot;, &quot;1 bp&quot;, d_model.theta1 * bp),
+        (&quot;model.theta2&quot;, &quot;1 bp&quot;, d_model.theta2 * bp),
+        (&quot;model.g10&quot;, &quot;1 bp&quot;, d_model.g10 * bp),
+        (&quot;model.g20&quot;, &quot;1 bp&quot;, d_model.g20 * bp),
+        (&quot;notional&quot;, &quot;$1m each&quot;, d_notional * 1e6),
+        (&quot;funding&quot;, &quot;1 bp&quot;, d_funding * bp),
+    ]
+
+
+gradients = (dc, dm, dh, db, df)
+rows = sensitivity_rows(*gradients)
+print(&quot;Zero-rate maturities (years)&quot;, curve.pillar_times)
+print(&quot;Hazard interval ends (years)&quot;, credit.curve.pillar_times)
+print(f&quot;{&#x27;Input&#x27;:&lt;30} {&#x27;Increase&#x27;:&gt;9} {&#x27;Total USD&#x27;:&gt;14}&quot;)
+for field, move, change in rows:
+    print(f&quot;{field:&lt;30} {move:&gt;9} {float(change):+z14,.2f}&quot;)</code></pre></div><div class="nb-result"><span class="nb-prompt">Output</span><pre><samp>Zero-rate maturities (years) [ 0.5  1.   2.   3.   5.   7.  10.  12.  15.  20.  25.  30. ]
+Hazard interval ends (years) [ 1.  3.  5.  7. 10. 15. 20. 30.]
+Input                           Increase      Total USD
+curve.parallel                      1 bp     -24,770.81
+curve.quotes[0]                     1 bp         +59.53
+curve.quotes[1]                     1 bp        +103.05
+curve.quotes[2]                     1 bp        +122.20
+curve.quotes[3]                     1 bp        +598.83
+curve.quotes[4]                     1 bp        +174.95
+curve.quotes[5]                     1 bp      +2,028.44
+curve.quotes[6]                     1 bp      -1,894.98
+curve.quotes[7]                     1 bp      +1,961.92
+curve.quotes[8]                     1 bp      -2,983.55
+curve.quotes[9]                     1 bp      -4,267.96
+curve.quotes[10]                    1 bp         +15.04
+curve.quotes[11]                    1 bp     -20,688.27
+credit.parallel                     1 bp      +8,068.17
+credit.curve.hazard_rates[0]        1 bp        +346.64
+credit.curve.hazard_rates[1]        1 bp      +1,126.41
+credit.curve.hazard_rates[2]        1 bp      +1,108.72
+credit.curve.hazard_rates[3]        1 bp        +990.30
+credit.curve.hazard_rates[4]        1 bp      +1,281.10
+credit.curve.hazard_rates[5]        1 bp      +1,508.41
+credit.curve.hazard_rates[6]        1 bp        +932.44
+credit.curve.hazard_rates[7]        1 bp        +774.14
+credit.recovery                     1 pp     -23,932.36
+model.sigma1                        1 bp     +32,647.92
+model.sigma2                        1 bp      +1,424.62
+model.rho                           0.01     +11,932.26
+model.alpha1                     0.01/yr    -203,912.98
+model.alpha2                     0.01/yr      -2,714.11
+model.theta1                        1 bp          +0.00
+model.theta2                        1 bp          +0.00
+model.g10                           1 bp          +0.00
+model.g20                           1 bp          +0.00
+notional                        $1m each        +799.31
+funding                             1 bp     +11,742.01</samp></pre></div></div>
 
 <h2 id="separate-cva-from-mva">Separate CVA from MVA</h2>
-<p>Which charge explains the one-year rate sensitivity? Use <code>jacrev</code> on the <strong>two</strong> outputs. Rows represent charges and columns represent zero-rate pillars. Each column should sum to the total gradient above.</p>
-<div class="nb-cell"><div class="nb-input"><span class="nb-prompt">In [6]</span><pre><code class="language-python">jacobian = jax.jit(jax.jacrev(charges, argnums=0))(*inputs)
-by_rate = np.asarray(jacobian.quotes) * bp
-np.testing.assert_allclose(by_rate.sum(axis=0), dc.quotes * bp, atol=1e-10)
-print(&quot;USD/bp           6M           1Y&quot;)
-for name, row in zip((&quot;CVA&quot;, &quot;MVA&quot;), by_rate):
-    print(f&quot;{name:5} {float(row[0]):z12.6f} {float(row[1]):z12.6f}&quot;)</code></pre></div><div class="nb-result"><span class="nb-prompt">Output</span><pre><samp>USD/bp           6M           1Y
-CVA       0.000000    -1.150715
-MVA       0.000000    -0.003440</samp></pre></div></div>
+<p>The first call differentiates the sum. To see each charge separately, apply <code>jax.jacrev</code> to the two outputs of <code>charges</code>. Each gradient leaf gains a leading axis of length two, with CVA first and MVA second. Check that summing over this axis recovers the original gradient before scaling or rounding any numbers.</p>
+<div class="nb-cell"><div class="nb-input"><span class="nb-prompt">In [7]</span><pre><code class="language-python">by_charge = jax.jit(jax.jacrev(charges, argnums=(0, 1, 2, 3, 4)))(*inputs)
+assert jax.tree.structure(by_charge) == jax.tree.structure(gradients)
+for pair, combined in zip(
+    jax.tree.leaves(by_charge), jax.tree.leaves(gradients), strict=True
+):
+    np.testing.assert_allclose(pair.sum(axis=0), combined, rtol=1e-9, atol=1e-5)
 
-<p>The six-month entries are zero to numerical precision. In this single-payment example, discounting to the observation date and then to redemption cancels the intermediate curve factor. The one-year rate drives both charges. These derivatives refer to zero rates supplied directly to the curve. A sensitivity to a swap calibration quote would also require differentiating the curve construction.</p>
+print(
+    f&quot;{&#x27;Input&#x27;:&lt;30} {&#x27;Increase&#x27;:&gt;9} {&#x27;CVA USD&#x27;:&gt;14} {&#x27;MVA USD&#x27;:&gt;14} {&#x27;Total USD&#x27;:&gt;14}&quot;
+)
+for (field, move, pair), (_, _, combined) in zip(
+    sensitivity_rows(*by_charge), rows, strict=True
+):
+    print(
+        f&quot;{field:&lt;30} {move:&gt;9} {float(pair[0]):+z14,.2f}&quot;
+        f&quot; {float(pair[1]):+z14,.2f} {float(combined):+z14,.2f}&quot;
+    )</code></pre></div><div class="nb-result"><span class="nb-prompt">Output</span><pre><samp>Input                           Increase        CVA USD        MVA USD      Total USD
+curve.parallel                      1 bp     -20,943.39      -3,827.41     -24,770.81
+curve.quotes[0]                     1 bp         +59.18          +0.35         +59.53
+curve.quotes[1]                     1 bp        +102.50          +0.55        +103.05
+curve.quotes[2]                     1 bp        +123.17          -0.98        +122.20
+curve.quotes[3]                     1 bp        +594.25          +4.58        +598.83
+curve.quotes[4]                     1 bp        +210.12         -35.18        +174.95
+curve.quotes[5]                     1 bp      +2,011.16         +17.28      +2,028.44
+curve.quotes[6]                     1 bp      -1,624.33        -270.65      -1,894.98
+curve.quotes[7]                     1 bp      +1,969.73          -7.81      +1,961.92
+curve.quotes[8]                     1 bp      -2,509.87        -473.68      -2,983.55
+curve.quotes[9]                     1 bp      -3,619.64        -648.31      -4,267.96
+curve.quotes[10]                    1 bp        +269.02        -253.99         +15.04
+curve.quotes[11]                    1 bp     -18,528.70      -2,159.57     -20,688.27
+credit.parallel                     1 bp      +8,068.17          +0.00      +8,068.17
+credit.curve.hazard_rates[0]        1 bp        +346.64          +0.00        +346.64
+credit.curve.hazard_rates[1]        1 bp      +1,126.41          +0.00      +1,126.41
+credit.curve.hazard_rates[2]        1 bp      +1,108.72          +0.00      +1,108.72
+credit.curve.hazard_rates[3]        1 bp        +990.30          +0.00        +990.30
+credit.curve.hazard_rates[4]        1 bp      +1,281.10          +0.00      +1,281.10
+credit.curve.hazard_rates[5]        1 bp      +1,508.41          +0.00      +1,508.41
+credit.curve.hazard_rates[6]        1 bp        +932.44          +0.00        +932.44
+credit.curve.hazard_rates[7]        1 bp        +774.14          +0.00        +774.14
+credit.recovery                     1 pp     -23,932.36          +0.00     -23,932.36
+model.sigma1                        1 bp     +15,254.63     +17,393.29     +32,647.92
+model.sigma2                        1 bp         +85.80      +1,338.82      +1,424.62
+model.rho                           0.01      +4,292.44      +7,639.82     +11,932.26
+model.alpha1                     0.01/yr    -116,347.98     -87,565.00    -203,912.98
+model.alpha2                     0.01/yr        +403.66      -3,117.77      -2,714.11
+model.theta1                        1 bp          +0.00          +0.00          +0.00
+model.theta2                        1 bp          +0.00          +0.00          +0.00
+model.g10                           1 bp          +0.00          +0.00          +0.00
+model.g20                           1 bp          +0.00          +0.00          +0.00
+notional                        $1m each        +358.99        +440.33        +799.31
+funding                             1 bp          +0.00     +11,742.01     +11,742.01</samp></pre></div></div>
+
+<p>Hazard and recovery affect only CVA. The funding spread affects only MVA. The two accounts share the same model and rates curve. G2++ centres its factors to fit the curve, cancelling shifts in their initial levels and long-run means. The table rounds each value to cents independently.</p>
 <h2 id="check-by-repricing">Check by repricing</h2>
-<p>Reuse the random key for both sides of each central difference. The total scales linearly with the common notional, and only MVA scales with funding. Check both identities as well.</p>
-<div class="nb-cell"><div class="nb-input"><span class="nb-prompt">In [7]</span><pre><code class="language-python">price = jax.jit(lambda c: total(c, *inputs[1:])[0])
-print(&quot;USD/bp           AAD    Repricing&quot;)
-for i, tenor in enumerate((&quot;6M&quot;, &quot;1Y&quot;)):
-    bump = jnp.zeros(2).at[i].set(1e-6)
-    up = price(replace(curve, quotes=curve.quotes + bump))
-    down = price(replace(curve, quotes=curve.quotes - bump))
-    fd = (up - down) / 2e-6
-    np.testing.assert_allclose(fd, dc.quotes[i], rtol=1e-4, atol=0.01)
-    print(f&quot;{tenor:5} {float(dc.quotes[i] * bp):z14.6f} {float(fd * bp):z12.6f}&quot;)
-np.testing.assert_allclose(db, value / bond.notional, rtol=1e-9)
+<p>Use the same random key for both sides of each central difference. Bump the entire zero curve and the entire hazard curve separately. Check the proportionality of the charges to book size, the linear funding charge and the effect of recovery.</p>
+<div class="nb-cell"><div class="nb-input"><span class="nb-prompt">In [8]</span><pre><code class="language-python">def parallel_cost(rate_shift, hazard_shift):
+    rates = replace(curve, quotes=curve.quotes + rate_shift)
+    hazards = replace(
+        credit.curve, hazard_rates=credit.curve.hazard_rates + hazard_shift
+    )
+    return total(rates, model, replace(credit, curve=hazards), gross, inputs[-1])[0]
+
+
+price = jax.jit(parallel_cost)
+h = 1e-8
+print(&quot;USD/bp           AAD       Repricing&quot;)
+for label, derivative, dr, dhazard in [
+    (&quot;Rates&quot;, dc.quotes.sum(), h, 0.0),
+    (&quot;Hazards&quot;, dh.curve.hazard_rates.sum(), 0.0, h),
+]:
+    fd = (price(dr, dhazard) - price(-dr, -dhazard)) / (2 * h)
+    print(f&quot;{label:8} {derivative * bp:13.4f} {fd * bp:13.4f}&quot;)
+    np.testing.assert_allclose(fd * bp, derivative * bp, rtol=1e-5, atol=0.01)
+np.testing.assert_allclose(db, value / gross, rtol=1e-9)
 np.testing.assert_allclose(df, amounts[1] / inputs[-1], rtol=1e-9)
-print(&quot;Notional and funding checks passed.&quot;)</code></pre></div><div class="nb-result"><span class="nb-prompt">Output</span><pre><samp>USD/bp           AAD    Repricing
-6M          0.000000     0.000000
-1Y         -1.154156    -1.154156
-Notional and funding checks passed.</samp></pre></div></div>
+np.testing.assert_allclose(dh.recovery, -amounts[0] / (1 - credit.recovery), rtol=1e-9)
+print(&quot;Notional, funding and recovery checks passed.&quot;)</code></pre></div><div class="nb-result"><span class="nb-prompt">Output</span><pre><samp>USD/bp           AAD       Repricing
+Rates      -24770.8062   -24770.8062
+Hazards      8068.1718     8068.1718
+Notional, funding and recovery checks passed.</samp></pre></div></div>
 
 <p><strong>Try a volatility bump.</strong> Will two bump sizes give the same answer? Compare the local AAD result with a central difference at each scale. Change only the first factor volatility.</p>
-<div class="nb-cell"><div class="nb-input"><span class="nb-prompt">In [8]</span><pre><code class="language-python">def shifted_cost(shift):
+<div class="nb-cell"><div class="nb-input"><span class="nb-prompt">In [9]</span><pre><code class="language-python">def shifted_cost(shift):
     shifted = replace(model, sigma1=model.sigma1 + shift)
     return total(curve, shifted, *inputs[2:])[0]
 
@@ -203,21 +394,21 @@ print(f&quot;AAD                {dm.sigma1 * bp:.6f} USD/bp&quot;)
 for h in (1e-6, 1e-8):
     fd = (shifted_cost(h) - shifted_cost(-h)) / (2 * h)
     print(f&quot;Reprice at {h:.0e}   {fd * bp:.6f} USD/bp&quot;)
-np.testing.assert_allclose(fd, dm.sigma1, rtol=1e-4)</code></pre></div><div class="nb-result"><span class="nb-prompt">Output</span><pre><samp>AAD                0.289338 USD/bp
-Reprice at 1e-06   0.282479 USD/bp
-Reprice at 1e-08   0.289338 USD/bp</samp></pre></div></div>
+np.testing.assert_allclose(fd, dm.sigma1, rtol=1e-4)</code></pre></div><div class="nb-result"><span class="nb-prompt">Output</span><pre><samp>AAD                32647.916078 USD/bp
+Reprice at 1e-06   32646.777645 USD/bp
+Reprice at 1e-08   32647.916083 USD/bp</samp></pre></div></div>
 
 <p>The smaller bump tracks AAD on these paths. A larger move can change which paths determine the empirical quantile. This checks a local derivative of one simulation. Repeat with other seeds and path counts before drawing conclusions about the stability of the MVA sensitivity.</p>
 <h2 id="time-a-warm-run">Time a warm run</h2>
 <p>Reuse the compiled function with unchanged input shapes and types. Wait for JAX to finish each call. This measures the combined value and gradient on one device, excluding compilation and the separate Jacobian. Your timing will vary.</p>
-<div class="nb-cell"><div class="nb-input"><span class="nb-prompt">In [9]</span><pre><code class="language-python">repeats = 10
+<div class="nb-cell"><div class="nb-input"><span class="nb-prompt">In [10]</span><pre><code class="language-python">repeats = 3
 start = perf_counter()
 for _ in range(repeats):
     jax.block_until_ready(aad(*inputs))
 elapsed = perf_counter() - start
 print(f&quot;Warm value and gradient   {1000 * elapsed / repeats:.2f} ms/call&quot;)
-print(f&quot;{repeats} calls on {jax.default_backend().upper()}&quot;)</code></pre></div><div class="nb-result"><span class="nb-prompt">Output</span><pre><samp>Warm value and gradient   9.69 ms/call
-10 calls on CPU</samp></pre></div></div>
+print(f&quot;{repeats} calls on {jax.default_backend().upper()}&quot;)</code></pre></div><div class="nb-result"><span class="nb-prompt">Output</span><pre><samp>Warm value and gradient   821.01 ms/call
+3 calls on CPU</samp></pre></div></div>
 
 <p>To differentiate another input, expose its floating-point leaves to a numerical function and select the argument with <code>argnums</code>. Keep booking logic, grid construction and NumPy validation outside the compiled function. Registration alone does not make dates, masks or the entire <code>network_risk</code> workflow differentiable.</p>
 <p>See the <a href="pytrees.html">PyTree catalogue</a> for registered inputs and the
