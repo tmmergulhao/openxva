@@ -12,9 +12,9 @@ To rerun the notebook from the repository root in a fresh kernel, use
 uv run --with nbclient --with nbformat --with ipykernel python research/run_flow_mva.py
 ```
 
-The final trade-by-trade reference can take several minutes to compile. The launcher replaces the saved output only after all cells complete.
+The optional trade-by-trade comparison in section 7 can take several minutes to compile. Set `refresh_public = True` to repeat it. The launcher replaces the saved output only after all cells complete.
 
-How much should a desk charge to fund a new swap's margin if it expects to hedge other dealer trades in the same account? The [experiment prompt](flow_aware_mva_prompt.md) specifies the study. The [opening book](cleared_book.py) provides a runnable starting portfolio and a contractual runoff benchmark.
+The [opening book](cleared_book.py) provides a runnable starting portfolio and a contractual runoff benchmark.
 
 ## Reproduce the opening book
 

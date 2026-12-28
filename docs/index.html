@@ -110,7 +110,7 @@
 <section id="research">
   <h2>Research notebooks</h2>
   <div class="studies" tabindex="0" role="region" aria-label="Research notebook list">
-    <article><div><h3>Can machine learning deliver an XVA quote in time to trade?</h3><p>We use Optax to train a neural network on simulated XVA prices. How quickly can it quote a new portfolio, and how closely does its price match Monte Carlo repricing?</p></div><span class="ongoing">In development</span></article>
+    <article><div><h3>Can machine learning deliver an XVA quote in time to trade?</h3><p>Can a neural network trained with Optax on simulated XVA prices match Monte Carlo repricing on new portfolios?</p></div><span class="ongoing">In development</span></article>
     <article><div><h3>What is tomorrow’s client flow worth in today’s swap quote?</h3><p>In one synthetic scenario, future flow raised the desk’s funding cost by about $15,200 while reducing a new swap’s incremental cost by about $5,980. Explore how fill rates and trade direction change the result.</p></div><a href="https://github.com/tmmergulhao/openxva/blob/main/research/flow_mva.ipynb">Read the study ↗</a></article>
   </div>
 </section>
@@ -122,6 +122,7 @@
   </div>
   <div id="lessons" class="lessons">
     <a class="lesson" href="https://github.com/tmmergulhao/openxva/blob/main/output/jupyter-notebook/g2pp-rates-workflow.ipynb"><small>G2++ and sensitivities</small><h3>From rate paths to floating-leg Greeks</h3><p>Follow one coupon from reset to payment and differentiate its value with respect to the initial curve.</p><span class="lesson-link">Open notebook ↗</span></a>
+    <a class="lesson" href="https://github.com/tmmergulhao/openxva/blob/main/output/jupyter-notebook/pytree-greeks.ipynb"><small>JAX PyTrees</small><h3>Read rates and credit Greeks</h3><p>Differentiate a claim with respect to two curves and recovery. Check all five derivatives by hand.</p><span class="lesson-link">Open notebook ↗</span></a>
     <a class="lesson" href="https://github.com/tmmergulhao/openxva/blob/main/output/jupyter-notebook/tutorials/02-portfolio-exposure.ipynb"><small>Portfolio exposure</small><h3>When do two swaps offset?</h3><p>Move a hedge between agreements and see how legal netting changes the exposure profile.</p><span class="lesson-link">Open notebook ↗</span></a>
     <a class="lesson" href="https://github.com/tmmergulhao/openxva/blob/main/output/jupyter-notebook/tutorials/03-credit-and-cva.ipynb"><small>Counterparty credit</small><h3>Reconstruct a CVA charge</h3><p>Combine discounted exposure, interval default probabilities and recovery to price a credit loss.</p><span class="lesson-link">Open notebook ↗</span></a>
     <a class="lesson" href="https://github.com/tmmergulhao/openxva/blob/main/output/jupyter-notebook/tutorials/04-ccp-margin-and-mva.ipynb"><small>Clearing</small><h3>What does initial margin cost?</h3><p>Follow a swap into clearing and reconcile its funding charge to the margin account.</p><span class="lesson-link">Open notebook ↗</span></a>

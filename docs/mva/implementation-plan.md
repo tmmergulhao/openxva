@@ -1,6 +1,6 @@
 # Implementation plan: bilateral USD rates MVA
 
-[Method and references](README.md) · [Numerical prototype](../../output/jupyter-notebook/tutorials/08-simm-style-mva.ipynb) · [Quote Jacobian note](../../future_ideas/future-market-quote-pv01.md)
+[Method and references](README.md) · [Numerical prototype](../../output/jupyter-notebook/tutorials/08-simm-style-mva.ipynb) · [Quote Jacobian note](market-quote-pv01.md)
 
 **First deliverable:** for one bilateral agreement containing vanilla USD fixed–floating swaps, report the dealer’s posted IM profile, funding cost and cost of adding a trade. Start with one curve, synthetic parameters, immediate cash transfers, no reuse and no default stopping. All names below are proposed. No SIMM API exists yet.
 

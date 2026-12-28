@@ -7,7 +7,7 @@ derivatives pricing and XVA research.
 
 ## Main Components
 
-The planned components are:
+The library separates market data, contracts and numerical calculations.
 
 - Market: market data, curves and market states.
 - Models: deterministic and stochastic financial models.
@@ -15,7 +15,6 @@ The planned components are:
 - Pricing: valuation methods and algorithms.
 - Portfolio: collections of financial instruments.
 - Risk: exposure and XVA calculations.
-- Collateral: CSA, margin and netting agreements.
 - Network: dealers, CCPs and financial connections.
 
 The market, models, products, pricing and simulation components support a
@@ -23,8 +22,9 @@ single-curve rates workflow. Portfolio and risk components simulate exposure
 for netting sets, and credit and CVA modules price
 [independent counterparty default](credit-and-cva.md) using shared market
 paths. The network component supports bilateral and cleared bookings, with a
-research implementation of cleared VM, IM and funding MVA. Broader collateral
-agreement terms and flow-informed MVA remain future research.
+research implementation of cleared VM, IM and funding MVA. The standalone
+[flow MVA study](../research/README.md) extends that calculation with synthetic orders.
+General CSA terms remain a research proposal.
 
 ## Design Principles
 
@@ -38,17 +38,7 @@ valuation methods.
 
 JAX should be the primary numerical backend.
 
-## Current Scope
-
-Initial development focuses on:
-
-1. Discount curves.
-2. Deterministic cash-flow pricing.
-3. Interest-rate swaps.
-4. Stochastic interest-rate models.
-5. Portfolio exposure simulation.
-
-Additional components will be introduced incrementally.
+## Rates workflow
 
 The integrated dependency direction is:
 

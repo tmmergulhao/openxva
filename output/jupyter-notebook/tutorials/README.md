@@ -1,4 +1,4 @@
-# OpenXVA audit notebooks
+# OpenXVA tutorials
 
 Run each notebook from a fresh kernel, top to bottom. From the repository root:
 
@@ -25,6 +25,7 @@ Lessons 01–05 use library functionality. Lessons 06–07 run repository resear
 ## Look closer
 
 - **Models and automatic differentiation:** [G2++ rates and fixings](../g2pp-rates-workflow.ipynb), [netted exposure](../netting-set-exposure.ipynb), [CVA curve bumps](../cva-rates-sensitivities.ipynb).
+- **Greeks:** [rates and credit PyTrees](../pytree-greeks.ipynb), [portfolio CVA and MVA](../aad-cva-mva.ipynb).
 - **Network:** [matched swaps and directional XVA](../bilateral-trade-network.ipynb). Move the hedge between agreements while keeping the market paths fixed.
 - **Object reference:** [start with NettingSet](../object-tutorials/01-netting-set.ipynb) for the reading order of the 16 short API lessons.
-- **Independent checks:** the [development audit](../../../docs/development-audit.md) links to analytical tests and the longer 30-trade benchmark. Its sessions group topics differently from the notebooks.
+- **Independent checks:** the [validation guide](../../../docs/validation.md) links to analytical tests and the longer 30-trade benchmark.

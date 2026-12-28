@@ -1,10 +1,8 @@
-# Development recap and audit plan
+# Reproducing OpenXVA calculations
 
-**Eight one-hour sessions** cover the rates and credit foundations, the recent trade-network and margin implementation, and the client-flow research examples. Sessions 1–6 form a six-hour path through the pricing-to-MVA workflow. The estimate covers a first audit pass. Record defects or convergence studies separately so they do not consume the review hour.
+Run these checks from the repository root with 64-bit JAX enabled. The [tutorial notebooks](../output/jupyter-notebook/tutorials/README.md) explain the calculations. The tests below check the same conventions against analytical examples and independent reconstructions.
 
-Use the same rhythm each hour: 10 minutes on conventions, 20 tracing one calculation, 20 reproducing a result, and 10 recording the expected value, observed value and unresolved questions. Run Python and pytest examples from the repository root with 64-bit JAX enabled. Use the [notebook guide](../output/jupyter-notebook/tutorials/README.md) alongside these sessions. Sessions 1–4 use lessons 01–04 and the network walkthrough; sessions 5–6 use lesson 05; sessions 7–8 use lessons 06–07. Lesson 08 previews the [bilateral MVA proposal](mva/README.md) separately.
-
-| Hour | What was developed | Audit exercise and completion check |
+| Step | Calculation | What to verify |
 |---|---|---|
 | 1 | Discount curves, bond and swap pricing, G2++ factor simulation, scenario discount curves and pathwise fixings. [Rates workflow](rates-workflow.md) | Follow one swap from its clean value today to its value after a reset. Identify which rate is fixed and which cash flows still depend on the scenario curve. Reproduce the workflow in [the integration test](../tests/integration/test_rates_workflow.py). |
 | 2 | **The trade network.** Participants, signed bookings, bilateral and cleared agreements, and agreement-level netting. [Network guide](trade-network.md) | Trace a swap from both parties’ perspectives. Reproduce the opposite-swap example in [the booking tests](../tests/network/test_bookings.py) and explain why the hedge offsets within one agreement but leaves exposure across separate agreements. |
@@ -14,17 +12,15 @@ Use the same rhythm each hour: 10 minutes on conventions, 20 tracing one calcula
 | 6 | A reproducible 30-trade cleared USD account with long and short bonds and spot- and forward-starting swaps. [Portfolio script](../examples/cleared_rates_portfolio.py) | Inspect the 18 zero-coupon bonds, eight coupon bonds and four swaps. Reproduce the reference run below. Trace year-five IM and maturity runoff, then decide what the sample can establish about lifetime MVA. |
 | 7 | Research examples for pricing today's swap when future client orders, execution fees and dealer competition can change netted CVA. [Client-flow portfolio](../examples/client_flow_portfolio.py) · [Competition example](../examples/client_flow_competition.py) | Trace one accepted order and one lost order. Identify the book in each branch, when a fee changes hands, and how a cash PV becomes a quote in basis points. [Portfolio checks](../tests/integration/test_flow_portfolio.py) |
 | 8 | Public swap-event extraction, linked full-termination cohorts and an example applying age-specific execution probabilities to a legacy position. [Cohort construction](../examples/full_termination_cohorts.py) · [Pricing experiment](../examples/price_full_terminations.py) | Using the [saved cohorts](../output/full-termination-cohorts.csv), trace one event rate from its denominator into the pricing assumption. Separate the observed event frequency from assumptions about timing and rate independence. [Termination checks](../tests/integration/test_full_terminations.py) |
- 
-## The network in sessions 2–6
+
+## Tracing a network calculation
 
 Work through the [bilateral trade network notebook](../output/jupyter-notebook/bilateral-trade-network.ipynb), beginning with [TradeNetwork and the booking types](../src/openxva/network/bookings.py). Draw the participants as nodes and each booked trade as a connection between its two parties. Label the connection with the agreement ID and the party holding the product cash flows. Multiple trades can connect the same two participants. The agreement determines which of their trades can net together.
 
-Then follow the same book into [network_risk](../src/openxva/network/risk.py). In session 3, inspect the directional risk rows from both endpoints and reconcile them to one participant’s CVA and DVA. In sessions 4–5, follow a cleared agreement into its member’s margin profile and MVA. In session 6, count the topology before pricing: the 30-trade example has two participants, one dealer–CCP agreement, and 30 trades. It exercises portfolio netting on a single relationship. Use the [multi-participant booking tests](../tests/network/test_bookings.py) to audit aggregation across counterparties.
+Then follow the same book into [network_risk](../src/openxva/network/risk.py). Inspect the directional risk rows from both endpoints and reconcile them to one participant’s CVA and DVA. Follow a cleared agreement into its member’s margin profile and MVA. The 30-trade example has two participants, one dealer–CCP agreement, and 30 trades. It exercises portfolio netting on a single relationship. Use the [multi-participant booking tests](../tests/network/test_bookings.py) to audit aggregation across counterparties.
 
 ## Reproduction checkpoints
 
-For session 5, run `JAX_ENABLE_X64=1 uv run pytest -q tests/network/test_bookings.py -k conditional`.
+For conditional margin, run `JAX_ENABLE_X64=1 uv run pytest -q tests/network/test_bookings.py -k conditional`.
 
-For session 6, run `JAX_ENABLE_X64=1 uv run python examples/cleared_rates_portfolio.py --outer 512 --inner 512 --seed 8`. The prior 64-bit run gave year-five IM of USD 82,815 pooled and USD 82,982 conditional. Lifetime MVA was USD 8,914 and USD 8,837 respectively. These are rounded, single-seed results. At 99% confidence, 512 paths leave about five observations in the upper tail. The difference at inception is a useful check on sampling variability because both methods target the same initial requirement.
-
-The [future market-quote PV01 milestone](../future_ideas/future-market-quote-pv01.md) is outside the eight-hour estimate.
+For the 30-trade example, run `JAX_ENABLE_X64=1 uv run python examples/cleared_rates_portfolio.py --outer 512 --inner 512 --seed 8`. The prior 64-bit run gave year-five IM of USD 82,815 pooled and USD 82,982 conditional. Lifetime MVA was USD 8,914 and USD 8,837 respectively. These are rounded, single-seed results. At 99% confidence, 512 paths leave about five observations in the upper tail. The difference at inception is a useful check on sampling variability because both methods target the same initial requirement.

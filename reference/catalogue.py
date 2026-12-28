@@ -10,7 +10,9 @@ from mkdocs.structure.files import File
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src/openxva"
-AAD = ROOT / "output/jupyter-notebook/aad-cva-mva.ipynb"
+NOTEBOOKS = ROOT / "output/jupyter-notebook"
+AAD = NOTEBOOKS / "aad-cva-mva.ipynb"
+GREEKS = NOTEBOOKS / "pytree-greeks.ipynb"
 REPO = "https://github.com/tmmergulhao/openxva/blob/main/"
 
 
@@ -90,8 +92,9 @@ def api_markdown() -> str:
 
 
 def on_files(files, *, config, **kwargs):
-    """Serve the executed notebook alongside its HTML rendering."""
-    files.append(File.generated(config, AAD.name, abs_src_path=str(AAD)))
+    """Serve executed notebooks alongside the guide."""
+    for notebook in (AAD, GREEKS):
+        files.append(File.generated(config, notebook.name, abs_src_path=str(notebook)))
     return files
 
 
@@ -131,6 +134,10 @@ def aad_markdown(markdown: str) -> str:
 
 
 def on_page_markdown(markdown: str, *, page, **kwargs) -> str:
+    # Raw HTML links should also work when browsing the source on GitHub.
+    markdown = markdown.replace(
+        'href="https://tmmergulhao.github.io/openxva/reference/', 'href="'
+    )
     if page.file.src_uri == "aad.md":
         return aad_markdown(markdown)
     if page.file.src_uri == "pytrees.md":

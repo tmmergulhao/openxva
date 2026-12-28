@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://tmmergulhao.github.io/openxva/">Homepage</a> ·
-  <a href="reference/README.md">Data guide and API</a> ·
+  <a href="https://tmmergulhao.github.io/openxva/reference/">Data guide and API</a> ·
   <a href="#install">Install</a> ·
   <a href="#quick-example">Quick example</a> ·
   <a href="#tutorials-and-guides">Tutorials and guides</a> ·
@@ -28,10 +28,10 @@ when both can net under one agreement.
 - **Available now.** Price rates products, simulate exposure and estimate
   unilateral CVA. The cleared-margin prototype estimates the cost of funding
   initial margin on an existing portfolio.
-- **In development.** The current research question is how future client
-  trades affect today's margin valuation adjustment (MVA). The
-  [client-flow examples](examples/client_flow_portfolio.py) explore CVA.
-  Flow-informed MVA is the next step.
+- **Research examples.** The [flow MVA study](research/README.md) measures
+  how future hedges change the incremental cost of a swap in a synthetic
+  cleared account. The [client-flow examples](examples/client_flow_portfolio.py)
+  explore CVA. Both use scenario assumptions outside the core pricing API.
 - **Planned.** Import your own portfolios, Credit Support Annex (CSA) terms
   and franchise data such as client activity and trading patterns.
   Today you build the portfolio and agreements in Python.
@@ -93,8 +93,7 @@ the bilateral trade network. From the repository root, run the following command
 uv run --with jupyterlab --with ipywidgets jupyter lab
 ```
 
-If JupyterLab asks for the **Python (OpenXVA)** kernel, select the Python 3
-kernel from this session. Start with [Trades and pricing](output/jupyter-notebook/tutorials/01-trades-and-pricing.ipynb).
+Use the Python 3 kernel from this session. Start with [Trades and pricing](output/jupyter-notebook/tutorials/01-trades-and-pricing.ipynb).
 
 ## Quick example
 
@@ -125,7 +124,7 @@ See the [unilateral CVA example](examples/unilateral_cva.py) for the full calcul
 
 ## Tutorials and guides
 
-Start with the [audit notebook guide](output/jupyter-notebook/tutorials/README.md) for run instructions and checkpoints. The core workflow is:
+Start with the [notebook guide](output/jupyter-notebook/tutorials/README.md) for run instructions and checkpoints. The core workflow is:
 
 1. [Trades and pricing](output/jupyter-notebook/tutorials/01-trades-and-pricing.ipynb)
    builds products and values their cash flows on simulated rate paths.
@@ -143,6 +142,10 @@ and [full terminations](output/jupyter-notebook/tutorials/07-termination-cohorts
 A [SIMM-style worked example](output/jupyter-notebook/tutorials/08-simm-style-mva.ipynb)
 illustrates the [proposed bilateral MVA model](docs/mva/README.md) using synthetic inputs.
 
+For automatic differentiation, start with [rates and credit Greeks](output/jupyter-notebook/pytree-greeks.ipynb)
+and check five derivatives by hand. Then [differentiate CVA and MVA](output/jupyter-notebook/aad-cva-mva.ipynb)
+for two swap portfolios and compare the results with repricing.
+
 For focused study, see the [G2++ rates workflow](output/jupyter-notebook/g2pp-rates-workflow.ipynb)
 and [bilateral trade network](output/jupyter-notebook/bilateral-trade-network.ipynb).
 The [exposure sensitivity](output/jupyter-notebook/netting-set-exposure.ipynb)
@@ -152,7 +155,8 @@ the [object tutorials](output/jupyter-notebook/object-tutorials/).
 
 Guides: [architecture](docs/architecture.md), [rates workflow](docs/rates-workflow.md),
 [credit and CVA](docs/credit-and-cva.md), [trade network and margin conventions](docs/trade-network.md),
-and [financial conventions](docs/conventions.md).
+[financial conventions](docs/conventions.md), [validation checks](docs/validation.md)
+and [building the documentation](reference/README.md).
 
 ## Scope and assumptions
 

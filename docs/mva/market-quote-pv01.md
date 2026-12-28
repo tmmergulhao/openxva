@@ -17,4 +17,4 @@ Quotes are decimal annual rates. PV01 is signed USD for a one-basis-point increa
 3. Repeat at future states, including a swap after a fixing. Compare the complete signed vector and preserve the fixing during differentiation.
 4. Treat SIMM aggregation as a separate milestone. Specify eligible bilateral trades, product class, risk-factor mapping and methodology version. Aggregate within each state before discounting and averaging its funding cost.
 
-[Illustration of a zero-rate bump and a par-quote bump](../output/future-curve-quote-bumps.png)
+[Illustration of a zero-rate bump and a par-quote bump](../../output/future-curve-quote-bumps.png)

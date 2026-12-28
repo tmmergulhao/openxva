@@ -32,3 +32,35 @@ jobs:
         run: uv run --no-sync ruff check .
       - name: Check Ruff formatting
         run: uv run --no-sync ruff format --check .
+
+  pages:
+    name: Verify published documentation
+    if: github.event_name == 'push' && github.repository == 'tmmergulhao/openxva'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    concurrency:
+      group: verify-openxva-pages
+      cancel-in-progress: true
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Compare live pages and notebook downloads with main
+        working-directory: docs
+        run: |
+          base=https://tmmergulhao.github.io/openxva
+          for file in index.html assets/* reference/*; do
+            for attempt in {1..30}; do
+              if curl --fail --silent --show-error --max-time 15 \
+                  "$base/$file?rev=$GITHUB_SHA" | cmp -s - "$file"; then
+                echo "Verified $file"
+                break
+              fi
+              if [[ $attempt == 30 ]]; then
+                echo "::error::Pages did not serve the expected $file"
+                exit 1
+              fi
+              sleep 15
+            done
+          done
