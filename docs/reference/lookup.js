@@ -573,7 +573,7 @@ const sections = [
     "index.html#saved-data",
     "Overview",
     "Saved data",
-    "The termination datasets pair public swap event counts with modelled quote shifts. They belong to a separate credit pricing example. The core engine never loads them automatically. The flow MVA study uses synthetic future orders and compares the cost of funding a cleared account with and without a new trade. Its local exports are optional."
+    "The termination datasets pair public swap event counts with modelled quote shifts. They belong to a separate credit pricing example. The core engine never loads them automatically. The flow MVA study uses synthetic future orders and compares the cost of funding a cleared account with and without a new trade. The repository includes the path ledger and a grid of 60 example quotes."
   ],
   [
     "index.html#working-conventions",
@@ -648,6 +648,12 @@ const sections = [
     "JAX traverses these containers to find numerical leaves. Registration makes the container usable by JAX transformations. The pricing function and the selected floating-point inputs determine which derivatives can be computed."
   ],
   [
+    "pytrees.html#which-pytree-should-i-differentiate",
+    "JAX PyTree catalogue",
+    "Which PyTree should I differentiate?",
+    "Start with a scalar price or charge. Choose the input that represents the move you want to measure and keep other inputs fixed. Sensitivity Input PyTree Read from its gradient Zero rate or discount factor by pillar PillarCurve quotes in the curve's quote convention Parametric curve risk CallableCurve parameters in the same nested structure Annual hazard by interval PiecewiseFlatHazardCurve hazard_rates Joint hazard and recovery risk CreditTerms with a piecewise flat curve curve.hazard_rates and recovery Credit inputs before curve construction CreditData values in hazard or survival units, and recovery Model parameter risk G2ppModel For example, sigma1 , sigma2 and rho Local state risk at a fixed valuation time ScenarioDiscountCurve factors for the two G2++ factors For a scalar function of a zero-rate curve and credit terms, request both gradients in one call. value, (dr, dc) = jax.value_and_grad(pv, argnums=(0, 1))(rates, credit) zero_rate_pv01 = 1e-4 * dr.quotes hazard_pv01 = 1e-4 * dc.curve.hazard_rates Each entry estimates the signed change in currency for a one-basis-point increase in one decimal rate. For sensitivity to quoted swaps or CDS spreads, include the curve calibration in the derivative. For a coupon or notional, pass just that field to a wrapper and keep the rest of the trade fixed. Download the rates and credit Greeks notebook (.ipynb) CVA and MVA tutorial"
+  ],
+  [
     "pytrees.html#explicit-registrations",
     "JAX PyTree catalogue",
     "Explicit registrations",
@@ -675,7 +681,7 @@ const sections = [
     "research.html#flow-mva-exports",
     "Flow MVA exports",
     "Flow MVA exports",
-    "The experimental flow study asks how future hedges change the cost of funding initial margin on a new swap. It compares a 30-swap USD book running off to maturity with the same book receiving future trades in one clearing account. These files belong to a local study in research/flow_mva.ipynb . A standard checkout can run cleared margin without the study or either CSV. Both files describe synthetic scenarios."
+    "The experimental flow study asks how future hedges change the cost of funding initial margin on a new swap. It compares a 30-swap USD book running off to maturity with the same book receiving future trades in one clearing account. Open the executed study or inspect the path ledger and quote grid on GitHub. Both datasets are synthetic. The core cleared margin calculation runs independently of these files."
   ],
   [
     "research.html#path_pnlcsv",

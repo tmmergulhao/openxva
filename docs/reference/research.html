@@ -55,7 +55,7 @@
     <article>
 <h1 id="flow-mva-exports">Flow MVA exports</h1>
 <p>The experimental flow study asks how future hedges change the cost of funding initial margin on a new swap. It compares a 30-swap USD book running off to maturity with the same book receiving future trades in one clearing account.</p>
-<p>These files belong to a local study in <code>research/flow_mva.ipynb</code>. A standard checkout can run <a href="results.html#cleared-margin">cleared margin</a> without the study or either CSV. Both files describe synthetic scenarios.</p>
+<p>Open the <a href="https://github.com/tmmergulhao/openxva/blob/main/research/flow_mva.ipynb">executed study</a> or inspect the <a href="https://github.com/tmmergulhao/openxva/blob/main/research/path_pnl.csv">path ledger</a> and <a href="https://github.com/tmmergulhao/openxva/blob/main/research/trade_surface.csv">quote grid</a> on GitHub. Both datasets are synthetic. The core <a href="results.html#cleared-margin">cleared margin calculation</a> runs independently of these files.</p>
 <h2 id="path_pnlcsv">path_pnl.csv</h2>
 <p>One row represents one market and order path. The integer pair <code>(seed, path)</code> identifies it. For a USD 25 million five-year swap, the study reuses the same scenario across six portfolios. Each cost is a discounted USD amount.</p>
 <table>

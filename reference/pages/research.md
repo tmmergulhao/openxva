@@ -2,7 +2,7 @@
 
 The experimental flow study asks how future hedges change the cost of funding initial margin on a new swap. It compares a 30-swap USD book running off to maturity with the same book receiving future trades in one clearing account.
 
-These files belong to a local study in `research/flow_mva.ipynb`. A standard checkout can run [cleared margin](results.md#cleared-margin) without the study or either CSV. Both files describe synthetic scenarios.
+Open the [executed study](https://github.com/tmmergulhao/openxva/blob/main/research/flow_mva.ipynb) or inspect the [path ledger](https://github.com/tmmergulhao/openxva/blob/main/research/path_pnl.csv) and [quote grid](https://github.com/tmmergulhao/openxva/blob/main/research/trade_surface.csv) on GitHub. Both datasets are synthetic. The core [cleared margin calculation](results.md#cleared-margin) runs independently of these files.
 
 ## path_pnl.csv
 

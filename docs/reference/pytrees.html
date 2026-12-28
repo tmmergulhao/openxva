@@ -57,6 +57,70 @@
 <p>JAX traverses these containers to find numerical leaves. Registration makes the
 container usable by JAX transformations. The pricing function and the selected
 floating-point inputs determine which derivatives can be computed.</p>
+<h2 id="which-pytree-should-i-differentiate">Which PyTree should I differentiate?</h2>
+<p>Start with a scalar price or charge. Choose the input that represents the move
+you want to measure and keep other inputs fixed.</p>
+<table>
+<thead>
+<tr>
+<th>Sensitivity</th>
+<th>Input PyTree</th>
+<th>Read from its gradient</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Zero rate or discount factor by pillar</td>
+<td><code>PillarCurve</code></td>
+<td><code>quotes</code> in the curve's quote convention</td>
+</tr>
+<tr>
+<td>Parametric curve risk</td>
+<td><code>CallableCurve</code></td>
+<td><code>parameters</code> in the same nested structure</td>
+</tr>
+<tr>
+<td>Annual hazard by interval</td>
+<td><code>PiecewiseFlatHazardCurve</code></td>
+<td><code>hazard_rates</code></td>
+</tr>
+<tr>
+<td>Joint hazard and recovery risk</td>
+<td><code>CreditTerms</code> with a piecewise flat curve</td>
+<td><code>curve.hazard_rates</code> and <code>recovery</code></td>
+</tr>
+<tr>
+<td>Credit inputs before curve construction</td>
+<td><code>CreditData</code></td>
+<td><code>values</code> in hazard or survival units, and <code>recovery</code></td>
+</tr>
+<tr>
+<td>Model parameter risk</td>
+<td><code>G2ppModel</code></td>
+<td>For example, <code>sigma1</code>, <code>sigma2</code> and <code>rho</code></td>
+</tr>
+<tr>
+<td>Local state risk at a fixed valuation time</td>
+<td><code>ScenarioDiscountCurve</code></td>
+<td><code>factors</code> for the two G2++ factors</td>
+</tr>
+</tbody>
+</table>
+<p>For a scalar function of a zero-rate curve and credit terms, request both
+gradients in one call.</p>
+<pre><code class="language-python">value, (dr, dc) = jax.value_and_grad(pv, argnums=(0, 1))(rates, credit)
+zero_rate_pv01 = 1e-4 * dr.quotes
+hazard_pv01 = 1e-4 * dc.curve.hazard_rates
+</code></pre>
+<p>Each entry estimates the signed change in currency for a one-basis-point
+increase in one decimal rate. For sensitivity to quoted swaps or CDS spreads,
+include the curve calibration in the derivative. For a coupon or notional,
+pass just that field to a wrapper and keep the rest of the trade fixed.</p>
+<div class="nb-links">
+<a href="pytree-greeks.ipynb" download>Download the rates and credit Greeks notebook (.ipynb)</a>
+<a href="aad.html">CVA and MVA tutorial</a>
+</div>
+
 <h2 id="explicit-registrations">Explicit registrations</h2>
 <p>This list is generated from every Python class declaration under
 <code>src/openxva</code>. Each link opens its source definition.</p>
@@ -298,6 +362,7 @@ code differentiable.</p>
   </main>
   <nav id="outline" aria-label="On this page">
     <div class="group">On this page</div>
+    <a href="#which-pytree-should-i-differentiate">Which PyTree should I differentiate?</a>
     <a href="#explicit-registrations">Explicit registrations</a>
     <a href="#leaves-and-metadata">Leaves and metadata</a>
     <a href="#namedtuple-containers">NamedTuple containers</a>

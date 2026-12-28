@@ -103,6 +103,7 @@ def test_homepage_targets() -> None:
     }
     pages[reference / "index.html"].links.extend(targets)
 
+    notebooks = set()
     for file, page in pages.items():
         for link in page.links:
             url = urlsplit(link)
@@ -114,10 +115,32 @@ def test_homepage_targets() -> None:
                         target = ROOT / path.removeprefix(prefix)
                         if kind == "blob":
                             assert target.is_file(), link
+                            if target.suffix == ".ipynb":
+                                notebooks.add(target)
                         else:
                             assert target.is_dir(), link
             elif not url.scheme:
                 target = (file.parent / path).resolve() if path else file
                 assert target.is_relative_to(SITE) and target.is_file(), (file, link)
+                if target.suffix == ".ipynb":
+                    source = ROOT / "output/jupyter-notebook" / target.name
+                    assert target.read_bytes() == source.read_bytes(), link
+                    notebooks.add(source)
                 if url.fragment:
                     assert unquote(url.fragment) in pages[target].ids, (file, link)
+
+    # Each notebook linked by the website should have a complete saved run.
+    greeks = ROOT / "output/jupyter-notebook/pytree-greeks.ipynb"
+    assert greeks in notebooks
+    assert (
+        'href="pytree-greeks.ipynb" download'
+        in (reference / "pytrees.html").read_text()
+    )
+    for notebook in notebooks:
+        cells = json.loads(notebook.read_text())["cells"]
+        code = [c for c in cells if c["cell_type"] == "code"]
+        assert code, notebook
+        for number, cell in enumerate(code, 1):
+            assert cell["execution_count"] == number, (notebook, number)
+            for output in cell["outputs"]:
+                assert output["output_type"] != "error", (notebook, number)

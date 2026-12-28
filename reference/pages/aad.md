@@ -1,9 +1,9 @@
 <!-- intro -->
 
 <div class="nb-links">
-<a href="aad-cva-mva.ipynb" download>Download notebook (.ipynb)</a>
-<a href="#compute-the-charges-and-gradient">Jump to results</a>
-<a href="pytrees.html">PyTree catalogue</a>
+<a href="https://tmmergulhao.github.io/openxva/reference/aad-cva-mva.ipynb" download>Download notebook (.ipynb)</a>
+<a href="https://tmmergulhao.github.io/openxva/reference/aad.html#compute-the-charges-and-gradient">Jump to results</a>
+<a href="https://tmmergulhao.github.io/openxva/reference/pytrees.html">PyTree catalogue</a>
 </div>
 
 <!-- cells -->

@@ -86,11 +86,10 @@ repaid at the final coupon date. The final array axis represents payment dates
 and must have the same length for coupon amounts and discount factors; leading
 batch dimensions follow JAX broadcasting rules. Bond pricing primitives take
 supplied discount factors and therefore do not infer or constrain the
-valuation time. Current curve primitives supply $P(0, T)$ factors, while
-future models may supply $P(t, T)$ directly.
+valuation time. Initial curves supply $P(0,T)$ and scenario
+curves supply $P(t,T)$.
 
-## Future Conventions
+## Schedules, netting and margin
 
-Collateral sign conventions, cash-flow schedules,
-FX quotation conventions, netting and closeout rules
-will be defined when those features are implemented.
+See [rates products](rates-products.md) for schedule and fixing rules and
+[trade networks](trade-network.md) for legal netting, clearing and margin signs.
