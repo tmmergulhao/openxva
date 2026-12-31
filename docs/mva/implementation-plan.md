@@ -1,6 +1,6 @@
 # Implementation plan: bilateral USD rates MVA
 
-[Method and references](README.md) · [Numerical prototype](../../output/jupyter-notebook/tutorials/08-simm-style-mva.ipynb) · [Quote Jacobian note](market-quote-pv01.md)
+[Method and references](README.md) · [Numerical prototype](../../output/jupyter-notebook/tutorials/09-simm-style-mva.ipynb) · [Quote Jacobian note](market-quote-pv01.md)
 
 **First deliverable:** for one bilateral agreement containing vanilla USD fixed–floating swaps, report the dealer’s posted IM profile, funding cost and cost of adding a trade. Start with one curve, synthetic parameters, immediate cash transfers, no reuse and no default stopping. All names below are proposed. No SIMM API exists yet.
 
@@ -20,7 +20,7 @@ For one agreement, use axes `[path, date, factor]` for risk and `[path, date]` f
 
 ### 1. Establish a quote-risk benchmark today
 
-- Implement a pure `quote_pv01` function beside the [market code](../../src/openxva/market/). Begin with the annual 1Y/2Y instruments in lesson 08. Specify compounding, payment dates and quote units before expanding the ladder. Use `jax.grad` for PV and `jax.jacfwd` for the quote map; solve the transposed system in float64.
+- Implement a pure `quote_pv01` function beside the [market code](../../src/openxva/market/). Begin with the annual 1Y/2Y instruments in lesson 09. Specify compounding, payment dates and quote units before expanding the ladder. Use `jax.grad` for PV and `jax.jacfwd` for the quote map; solve the transposed system in float64.
 - **Accept when:** calibration reprices both quotes within $10^{-12}$ in decimal units. Compare each signed sensitivity with an independent central quote bump and full rebuild at 0.5, 0.1 and 0.01 bp. Require absolute error below $10^{-6}$ USD/bp at 0.01 bp for the USD 1m fixture. Report conditioning; reject duplicate, singular or unsupported grids. Do not generalise fixture tolerances to all portfolios.
 
 ### 2. Turn a risk ladder into a requirement

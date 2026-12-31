@@ -38,8 +38,8 @@ when both can net under one agreement.
 
 ## What is implemented
 
-- **Rates pricing:** discount curves, bonds, fixed and floating legs, and
-  interest-rate swaps.
+- **Rates pricing:** discount curves, bonds, fixed and floating legs,
+  interest-rate swaps, caps, floors and European options on zero-coupon bonds.
 - **Simulation and sensitivities:** exact Gaussian G2++ factor transitions,
   scenario valuation, and JAX derivatives for supported curve, model, credit
   and contract inputs. Path discounting uses grid-based numerical integration.
@@ -93,7 +93,7 @@ the bilateral trade network. From the repository root, run the following command
 uv run --with jupyterlab --with ipywidgets jupyter lab
 ```
 
-Use the Python 3 kernel from this session. Start with [Trades and pricing](output/jupyter-notebook/tutorials/01-trades-and-pricing.ipynb).
+Use the Python 3 kernel from this session. Start with [01 · G2++ rates workflow](output/jupyter-notebook/tutorials/01-g2pp-rates-workflow.ipynb), then open [02 · Trades and pricing](output/jupyter-notebook/tutorials/02-trades-and-pricing.ipynb).
 
 ## Quick example
 
@@ -126,28 +126,29 @@ See the [unilateral CVA example](examples/unilateral_cva.py) for the full calcul
 
 Start with the [notebook guide](output/jupyter-notebook/tutorials/README.md) for run instructions and checkpoints. The core workflow is:
 
-1. [Trades and pricing](output/jupyter-notebook/tutorials/01-trades-and-pricing.ipynb)
+1. [G2++ rates workflow](output/jupyter-notebook/tutorials/01-g2pp-rates-workflow.ipynb)
+   follows a floating coupon from reset to payment and computes its curve sensitivities.
+2. [Trades and pricing](output/jupyter-notebook/tutorials/02-trades-and-pricing.ipynb)
    builds products and values their cash flows on simulated rate paths.
-2. [Portfolio exposure](output/jupyter-notebook/tutorials/02-portfolio-exposure.ipynb)
+3. [Portfolio exposure](output/jupyter-notebook/tutorials/03-portfolio-exposure.ipynb)
    develops legal netting, EE, ENE and running EPE.
-3. [Credit and CVA](output/jupyter-notebook/tutorials/03-credit-and-cva.ipynb)
+4. [Credit and CVA](output/jupyter-notebook/tutorials/04-credit-and-cva.ipynb)
    adds credit inputs, CVA attribution and sensitivities.
-4. [Clearing and MVA](output/jupyter-notebook/tutorials/04-ccp-margin-and-mva.ipynb)
+5. [Clearing and MVA](output/jupyter-notebook/tutorials/05-ccp-margin-and-mva.ipynb)
    moves a bilateral swap into clearing and reconciles its funding charge.
-5. [Conditional margin](output/jupyter-notebook/tutorials/05-conditional-margin.ipynb)
+6. [Conditional margin](output/jupyter-notebook/tutorials/06-conditional-margin.ipynb)
    compares pooled and nested loss quantiles and checks pathwise funding.
 
-The research notebooks explore [client orders](output/jupyter-notebook/tutorials/06-client-flow.ipynb)
-and [full terminations](output/jupyter-notebook/tutorials/07-termination-cohorts.ipynb) for CVA.
-A [SIMM-style worked example](output/jupyter-notebook/tutorials/08-simm-style-mva.ipynb)
+The research notebooks explore [client orders](output/jupyter-notebook/tutorials/07-client-flow.ipynb)
+and [full terminations](output/jupyter-notebook/tutorials/08-termination-cohorts.ipynb) for CVA.
+A [SIMM-style worked example](output/jupyter-notebook/tutorials/09-simm-style-mva.ipynb)
 illustrates the [proposed bilateral MVA model](docs/mva/README.md) using synthetic inputs.
 
 For automatic differentiation, start with [rates and credit Greeks](output/jupyter-notebook/pytree-greeks.ipynb)
 and check five derivatives by hand. Then [differentiate CVA and MVA](output/jupyter-notebook/aad-cva-mva.ipynb)
 for two swap portfolios and compare the results with repricing.
 
-For focused study, see the [G2++ rates workflow](output/jupyter-notebook/g2pp-rates-workflow.ipynb)
-and [bilateral trade network](output/jupyter-notebook/bilateral-trade-network.ipynb).
+For focused study, see the [bilateral trade network](output/jupyter-notebook/bilateral-trade-network.ipynb).
 The [exposure sensitivity](output/jupyter-notebook/netting-set-exposure.ipynb)
 and [CVA sensitivity](output/jupyter-notebook/cva-rates-sensitivities.ipynb)
 notebooks explore JAX differentiation in more detail. Short API lessons are in

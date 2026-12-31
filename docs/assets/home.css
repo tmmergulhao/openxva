@@ -109,7 +109,9 @@ button:disabled { opacity: .38; cursor: default }
 .lessons { display: grid; grid-auto-flow: column; grid-auto-columns: min(30%, 310px); gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 4px; padding: 6px 4px 14px; scrollbar-color: #556784 transparent }
 .lesson { display: flex; flex-direction: column; padding: 20px; background: #131b32; border: 1px solid var(--line); border-radius: 6px; scroll-snap-align: start }
 .lesson small { color: var(--pink); font-size: 11px }
-.lesson:hover { border-color: var(--cyan); text-decoration: none }
+a.lesson:hover { border-color: var(--cyan); text-decoration: none }
+.lesson[aria-disabled="true"] { opacity: .62; background: #10162a }
+.lesson[aria-disabled="true"] .lesson-link { color: var(--muted) }
 .lesson-link { margin-top: auto; padding-top: 18px; font-size: 14px }
 .coverage, .split { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 45px }
 .coverage h3 { margin-bottom: 18px }

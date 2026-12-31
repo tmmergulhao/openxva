@@ -47,7 +47,7 @@ inside the differentiated function and reuse the same random key for common
 random numbers. Schedule dates, grid indices and path counts are static inputs,
 not differentiation targets.
 
-See `output/jupyter-notebook/g2pp-rates-workflow.ipynb` for the complete
+See `output/jupyter-notebook/tutorials/01-g2pp-rates-workflow.ipynb` for the complete
 JSON-driven example.
 
 ## Uncollateralized exposure

@@ -47,4 +47,4 @@ The fixed leg’s sign applies to coupons. The pricer adds the redemption as ent
 
 `present_value` multiplies signed cash amounts by their corresponding discount factors and sums over the final axis. Keep payment dates on that axis and paths or other batch dimensions ahead of it. The caller aligns dates.
 
-[See the product declarations](api.md#openxvaproducts) · [Inspect a swap in the pricing tutorial](https://github.com/tmmergulhao/openxva/blob/main/output/jupyter-notebook/tutorials/01-trades-and-pricing.ipynb)
+[See the product declarations](api.md#openxvaproducts) · [Inspect a swap in the pricing tutorial](https://github.com/tmmergulhao/openxva/blob/main/output/jupyter-notebook/tutorials/02-trades-and-pricing.ipynb)
