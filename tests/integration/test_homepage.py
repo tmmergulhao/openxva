@@ -83,6 +83,36 @@ class Homepage(HTMLParser):
                 self.links.append(value)
 
 
+def test_numbered_tutorials_and_available_lessons() -> None:
+    folder = ROOT / "output/jupyter-notebook/tutorials"
+    lessons = sorted(folder.glob("*.ipynb"))
+    assert [p.name for p in lessons[:2]] == [
+        "01-g2pp-rates-workflow.ipynb",
+        "02-trades-and-pricing.ipynb",
+    ]
+    for number, path in enumerate(lessons, 1):
+        assert path.name.startswith(f"{number:02}-")
+        notebook = json.loads(path.read_text())
+        assert notebook["cells"][0]["source"][0].startswith(f"# {number:02} · ")
+        for cell in notebook["cells"]:
+            if cell["cell_type"] == "markdown":
+                for link in re.findall(
+                    r"\]\(([^)]+\.ipynb)\)", "".join(cell["source"])
+                ):
+                    if not urlsplit(link).scheme:
+                        assert (folder / link).is_file(), (path.name, link)
+
+    html = (SITE / "index.html").read_text()
+    section = html.split('<div id="lessons"', 1)[1].split("</section>", 1)[0]
+    rail = Homepage()
+    rail.feed("<div" + section)
+    assert rail.links == [
+        f"https://github.com/tmmergulhao/openxva/blob/main/{path.relative_to(ROOT).as_posix()}"
+        for path in lessons[:2]
+    ]
+    assert section.count('aria-disabled="true"') == 4
+
+
 def test_homepage_targets() -> None:
     pages = {}
     for file in SITE.rglob("*.html"):

@@ -5,6 +5,7 @@ from typing import Any
 
 import jax
 import jax.numpy as jnp
+import numpy as np
 from jax import Array
 from jax.typing import ArrayLike
 
@@ -27,12 +28,14 @@ class ScenarioDiscountCurve:
         factors = jnp.asarray(self.factors)
         if time.ndim != 0 or factors.shape != (2,):
             raise ValueError("require scalar valuation_time and factors shape (2,)")
+        # Host validation also runs for concrete arrays closed over by jit.
         if not isinstance(time, jax.core.Tracer) and (
-            not bool(jnp.isfinite(time)) or bool(time < 0)
+            not np.isfinite(float(time)) or float(time) < 0
         ):
             raise ValueError("valuation_time must be finite and nonnegative")
-        if not isinstance(factors, jax.core.Tracer) and not bool(
-            jnp.all(jnp.isfinite(factors))
+        if (
+            not isinstance(factors, jax.core.Tracer)
+            and not np.isfinite(np.asarray(factors)).all()
         ):
             raise ValueError("factors must be finite")
         object.__setattr__(self, "valuation_time", time)

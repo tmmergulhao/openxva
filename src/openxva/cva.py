@@ -11,8 +11,13 @@ from jax.typing import ArrayLike
 from openxva.credit import Counterparty, CreditCurve
 from openxva.market import DiscountCurve
 from openxva.models import G2ppModel, g2pp_path_discounts, simulate
-from openxva.portfolio import RatesTrade
-from openxva.products import InterestRateSwap, ZeroCouponBond
+from openxva.portfolio import RatesTrade, _fixing_times
+from openxva.products import (
+    CapFloor,
+    InterestRateSwap,
+    ZeroCouponBond,
+    ZeroCouponBondOption,
+)
 from openxva.risk import netting_set_mtm_paths
 from openxva.simulation import build_simulation_grid
 
@@ -55,12 +60,17 @@ def _event_schedule(
     for trade in trades:
         if isinstance(trade, ZeroCouponBond):
             events.add(float(trade.maturity))
-            continue
-        events.update(trade.fixed_leg.schedule.payment_times.tolist())
-        if isinstance(trade, InterestRateSwap):
-            events.update(trade.floating_leg.schedule.payment_times.tolist())
-            resets.append(trade.floating_leg.fixing_times)
-            events.update(resets[-1].tolist())
+        elif isinstance(trade, ZeroCouponBondOption):
+            events.add(float(trade.expiry))
+        elif isinstance(trade, CapFloor):
+            events.update(trade.schedule.payment_times.tolist())
+        else:
+            events.update(trade.fixed_leg.schedule.payment_times.tolist())
+            if isinstance(trade, InterestRateSwap):
+                events.update(trade.floating_leg.schedule.payment_times.tolist())
+        if (times := _fixing_times(trade)) is not None:
+            resets.append(times)
+            events.update(times.tolist())
     horizon = max(events)
     events.update(t for t in dates if t <= horizon)
     for curve in curves:
@@ -101,9 +111,6 @@ def unilateral_cva(
         integration_dates,
         max_simulation_step,
     )
-    swap_counts = [
-        sum(isinstance(t, InterestRateSwap) for t in group.trades) for group in groups
-    ]
     horizon = edges[-1]
     if horizon == 0:
         return CvaResult(
@@ -121,14 +128,13 @@ def unilateral_cva(
     edges = jnp.asarray(edges)
     contributions = {}
     offset = 0
-    counts = iter(swap_counts)
     for party in parties:
         weights = (1 - party.recovery_rate) * party.credit_curve.default_probability(
             edges[:-1], edges[1:]
         )
         rows = []
         for group in party.netting_sets:
-            end = offset + next(counts)
+            end = offset + sum(_fixing_times(t) is not None for t in group.trades)
             local_grid = grid._replace(fixing_indices=grid.fixing_indices[offset:end])
             net = netting_set_mtm_paths(group, model, initial_curve, paths, local_grid)
             offset = end

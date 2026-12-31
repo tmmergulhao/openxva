@@ -1,6 +1,6 @@
 # From bilateral initial margin to MVA
 
-[Worked notebook](../../output/jupyter-notebook/tutorials/08-simm-style-mva.ipynb) · [Implementation plan](implementation-plan.md) · [Current cleared model](../trade-network.md)
+[Worked notebook](../../output/jupyter-notebook/tutorials/09-simm-style-mva.ipynb) · [Implementation plan](implementation-plan.md) · [Current cleared model](../trade-network.md)
 
 **Research proposal · 16 December 2026.** OpenXVA currently funds simulated initial margin (IM) on cleared accounts. The proposed extension asks how much a dealer would pay to fund segregated IM on an **uncleared USD swap portfolio**. A hedge can reduce that cost even when it adds notional.
 
@@ -36,7 +36,7 @@ J_{ij}=\frac{\partial Q_i}{\partial z_j},\qquad
 J^\top g=\nabla_z V,\qquad s_k=10^{-4}g_k.
 $$
 
-$s_k$ is the signed first-order USD change per bp. Differentiating the two G2++ factors alone cannot identify an independent tenor ladder. Rebuild the curve after bumping each quote to check the solve. In lesson 08 the 1Y zero-rate sensitivity is about −3.88 USD/bp, versus −0.41 for the 1Y par quote. The latter holds the **2Y quote** fixed.
+$s_k$ is the signed first-order USD change per bp. Differentiating the two G2++ factors alone cannot identify an independent tenor ladder. Rebuild the curve after bumping each quote to check the solve. In lesson 09 the 1Y zero-rate sensitivity is about −3.88 USD/bp, versus −0.41 for the 1Y par quote. The latter holds the **2Y quote** fixed.
 
 **3. Net, concentrate and aggregate.** Sum signed sensitivities by identical factor before weighting. For the single-curve exercise let $T>0$ be a concentration threshold in the same units as $s$, $w_k$ a risk weight in bp and $R$ a valid tenor correlation matrix. Convert any parameter units explicitly.
 

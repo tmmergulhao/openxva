@@ -3,10 +3,12 @@
 from typing import Protocol
 
 import jax.numpy as jnp
+import numpy as np
 from jax import Array, core
 from jax.typing import ArrayLike
 
 from openxva.products import (
+    CapFloor,
     FixedCouponBond,
     FixedLeg,
     Fixings,
@@ -27,7 +29,7 @@ def _time(value: ArrayLike) -> Array:
     if time.ndim != 0:
         raise ValueError("valuation time must be scalar")
     if not isinstance(time, core.Tracer) and (
-        not bool(jnp.isfinite(time)) or bool(time < 0)
+        not np.isfinite(float(time)) or float(time) < 0
     ):
         raise ValueError("valuation time must be finite and nonnegative")
     return time
@@ -56,7 +58,7 @@ def fixed_leg_present_value(
 
 
 def validate_required_fixings(
-    leg: FloatingLeg, valuation_time: ArrayLike, fixings: Fixings
+    leg: FloatingLeg | CapFloor, valuation_time: ArrayLike, fixings: Fixings
 ) -> None:
     """Validate coupon-aligned known fixings using concrete host inputs.
 
@@ -66,7 +68,7 @@ def validate_required_fixings(
     time = _time(valuation_time)
     n = leg.schedule.accrual_starts.shape[0]
     if fixings.rates.shape[-1] != n:
-        raise ValueError("fixings coupon axis must match floating leg")
+        raise ValueError("fixings coupon axis must match schedule")
     if any(
         isinstance(value, core.Tracer)
         for value in (
@@ -77,14 +79,18 @@ def validate_required_fixings(
         )
     ):
         raise TypeError("required fixings must be validated with concrete host inputs")
-    needed = (leg.fixing_times <= time) & (leg.schedule.payment_times > time)
-    if bool(jnp.any(needed & ~fixings.available)):
+    needed = (np.asarray(leg.fixing_times) <= float(time)) & (
+        np.asarray(leg.schedule.payment_times) > float(time)
+    )
+    if np.any(needed & ~np.asarray(fixings.available)):
         raise ValueError("missing required fixing for an unpaid coupon")
 
 
-def _validate_concrete_fixings(leg: FloatingLeg, time: Array, fixings: Fixings) -> None:
+def _validate_concrete_fixings(
+    leg: FloatingLeg | CapFloor, time: Array, fixings: Fixings
+) -> None:
     if fixings.rates.shape[-1] != leg.schedule.accrual_starts.shape[0]:
-        raise ValueError("fixings coupon axis must match floating leg")
+        raise ValueError("fixings coupon axis must match schedule")
     if not any(
         isinstance(value, core.Tracer)
         for value in (

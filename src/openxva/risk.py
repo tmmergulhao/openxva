@@ -11,9 +11,14 @@ from jax.typing import ArrayLike
 from openxva.market import DiscountCurve
 from openxva.models import G2ppModel
 from openxva.models import simulate as simulate_factors
-from openxva.portfolio import NettingSet
-from openxva.pricing import bond_mtm_paths, swap_mtm_paths
-from openxva.products import InterestRateSwap
+from openxva.portfolio import NettingSet, _fixing_times
+from openxva.pricing import (
+    bond_mtm_paths,
+    cap_floor_mtm_paths,
+    swap_mtm_paths,
+    zero_coupon_bond_option_mtm_paths,
+)
+from openxva.products import CapFloor, InterestRateSwap, ZeroCouponBondOption
 from openxva.simulation import SimulationGrid, SimulationResult, build_simulation_grid
 
 
@@ -64,9 +69,9 @@ class ExposureProfile(NamedTuple):
     ) -> Self:
         """Price all trades on common risk-neutral paths, after events at each date."""
         resets = (
-            trade.floating_leg.fixing_times
+            times
             for trade in netting_set.trades
-            if isinstance(trade, InterestRateSwap)
+            if (times := _fixing_times(trade)) is not None
         )
         grid = build_simulation_grid(valuation_times, resets)
         paths = simulate_factors(model, grid.times, n_paths, key)
@@ -81,7 +86,7 @@ def netting_set_mtm_paths(
     paths: SimulationResult,
     grid: SimulationGrid,
 ) -> Array:
-    """Sum trades on shared paths. Supply fixing mappings for this set in swap order."""
+    """Sum trades with fixing mappings for swaps, caps and floors in trade order."""
     fixing_indices = iter(grid.fixing_indices)
     net = jnp.zeros(
         (paths.factors.shape[0], grid.valuation_indices.size), dtype=paths.factors.dtype
@@ -90,6 +95,14 @@ def netting_set_mtm_paths(
         if isinstance(trade, InterestRateSwap):
             values = swap_mtm_paths(
                 trade, model, initial_curve, paths, grid, next(fixing_indices)
+            )
+        elif isinstance(trade, CapFloor):
+            values = cap_floor_mtm_paths(
+                trade, model, initial_curve, paths, grid, next(fixing_indices)
+            )
+        elif isinstance(trade, ZeroCouponBondOption):
+            values = zero_coupon_bond_option_mtm_paths(
+                trade, model, initial_curve, paths, grid
             )
         else:
             values = bond_mtm_paths(trade, model, initial_curve, paths, grid)

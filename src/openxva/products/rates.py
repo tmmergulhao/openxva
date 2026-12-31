@@ -1,6 +1,7 @@
 """Year-fraction interest-rate products; dates and amounts are JAX leaves."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from typing import Literal
 
 import jax.numpy as jnp
 from jax import Array, core, tree_util
@@ -250,3 +251,61 @@ class FixedCouponBond:
         if not isinstance(self.fixed_leg, FixedLeg):
             raise TypeError("fixed_leg must be a FixedLeg")
         object.__setattr__(self, "redemption", _array(self.redemption, "redemption", 0))
+
+
+@tree_util.register_dataclass
+@dataclass(frozen=True)
+class ZeroCouponBondOption:
+    """European option cash-settled at expiry. Strike is per unit face value."""
+
+    expiry: Array
+    bond_maturity: Array
+    notional: Array
+    strike: Array
+    kind: Literal["call", "put"] = field(metadata={"static": True})
+    direction: Array
+
+    def __post_init__(self) -> None:
+        if self.kind not in ("call", "put"):
+            raise ValueError("kind must be call or put")
+        expiry = _array(self.expiry, "expiry", 0)
+        maturity = _positive(self.bond_maturity, "bond_maturity")
+        if _host_value(expiry) is not None and expiry < 0:
+            raise ValueError("expiry must be nonnegative")
+        if (
+            _host_value(expiry) is not None
+            and _host_value(maturity) is not None
+            and maturity <= expiry
+        ):
+            raise ValueError("bond maturity must follow expiry")
+        object.__setattr__(self, "expiry", expiry)
+        object.__setattr__(self, "bond_maturity", maturity)
+        object.__setattr__(self, "notional", _positive(self.notional, "notional"))
+        object.__setattr__(self, "strike", _positive(self.strike, "strike"))
+        object.__setattr__(self, "direction", _direction(self.direction))
+
+
+@tree_util.register_dataclass
+@dataclass(frozen=True)
+class CapFloor:
+    """Strip of simple-rate options with one decimal strike and positive notional."""
+
+    schedule: Schedule
+    notional: Array
+    strike: Array
+    kind: Literal["cap", "floor"] = field(metadata={"static": True})
+    direction: Array
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.schedule, Schedule):
+            raise TypeError("schedule must be a Schedule")
+        if self.kind not in ("cap", "floor"):
+            raise ValueError("kind must be cap or floor")
+        object.__setattr__(self, "notional", _positive(self.notional, "notional"))
+        object.__setattr__(self, "strike", _array(self.strike, "strike", 0))
+        object.__setattr__(self, "direction", _direction(self.direction))
+
+    @property
+    def fixing_times(self) -> Array:
+        """Each simple rate sets at the start of its coupon period."""
+        return self.schedule.accrual_starts

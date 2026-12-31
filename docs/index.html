@@ -151,11 +151,32 @@
     <div class="scroll-controls" hidden><button type="button" aria-label="Previous tutorial" aria-controls="lessons">←</button><button type="button" aria-label="Next tutorial" aria-controls="lessons">→</button></div>
   </div>
   <div id="lessons" class="lessons">
-    <a class="lesson" href="https://github.com/tmmergulhao/openxva/blob/main/output/jupyter-notebook/g2pp-rates-workflow.ipynb"><small>G2++ and sensitivities</small><h3>From rate paths to floating-leg Greeks</h3><p>Follow one coupon from reset to payment and differentiate its value with respect to the initial curve.</p><span class="lesson-link">Open notebook ↗</span></a>
-    <a class="lesson" href="https://github.com/tmmergulhao/openxva/blob/main/output/jupyter-notebook/pytree-greeks.ipynb"><small>JAX PyTrees</small><h3>Read rates and credit Greeks</h3><p>Differentiate a claim with respect to two curves and recovery. Check all five derivatives by hand.</p><span class="lesson-link">Open notebook ↗</span></a>
-    <a class="lesson" href="https://github.com/tmmergulhao/openxva/blob/main/output/jupyter-notebook/tutorials/02-portfolio-exposure.ipynb"><small>Portfolio exposure</small><h3>When do two swaps offset?</h3><p>Move a hedge between agreements and see how legal netting changes the exposure profile.</p><span class="lesson-link">Open notebook ↗</span></a>
-    <a class="lesson" href="https://github.com/tmmergulhao/openxva/blob/main/output/jupyter-notebook/tutorials/03-credit-and-cva.ipynb"><small>Counterparty credit</small><h3>Reconstruct a CVA charge</h3><p>Combine discounted exposure, interval default probabilities and recovery to price a credit loss.</p><span class="lesson-link">Open notebook ↗</span></a>
-    <a class="lesson" href="https://github.com/tmmergulhao/openxva/blob/main/output/jupyter-notebook/tutorials/04-ccp-margin-and-mva.ipynb"><small>Clearing</small><h3>What does initial margin cost?</h3><p>Follow a swap into clearing and reconcile its funding charge to the margin account.</p><span class="lesson-link">Open notebook ↗</span></a>
+    <a class="lesson" href="https://github.com/tmmergulhao/openxva/blob/main/output/jupyter-notebook/tutorials/01-g2pp-rates-workflow.ipynb">
+      <small>Tutorial 01</small><h3>G2++ rates workflow</h3>
+      <p>Follow a floating coupon from reset to payment and calculate its sensitivity to the initial curve.</p>
+      <span class="lesson-link">Open notebook ↗</span>
+    </a>
+    <a class="lesson" href="https://github.com/tmmergulhao/openxva/blob/main/output/jupyter-notebook/tutorials/02-trades-and-pricing.ipynb">
+      <small>Tutorial 02</small><h3>Trades and pricing</h3>
+      <p>Price bonds, swaps, caps and floors. Plot five market paths, time JIT pricing and calculate PV01.</p>
+      <span class="lesson-link">Open notebook ↗</span>
+    </a>
+    <div class="lesson" aria-disabled="true">
+      <small>Tutorial 03 · Portfolio exposure</small><h3>When do two swaps offset?</h3><p>Move a hedge between agreements and see how legal netting changes the exposure profile.</p>
+      <span class="lesson-link">Under revision</span>
+    </div>
+    <div class="lesson" aria-disabled="true">
+      <small>Tutorial 04 · Counterparty credit</small><h3>Reconstruct a CVA charge</h3><p>Combine discounted exposure, interval default probabilities and recovery to price a credit loss.</p>
+      <span class="lesson-link">Under revision</span>
+    </div>
+    <div class="lesson" aria-disabled="true">
+      <small>Tutorial 05 · Clearing</small><h3>What does initial margin cost?</h3><p>Follow a swap into clearing and reconcile its funding charge to the margin account.</p>
+      <span class="lesson-link">Under revision</span>
+    </div>
+    <div class="lesson" aria-disabled="true">
+      <small>JAX PyTrees</small><h3>Read rates and credit Greeks</h3><p>Differentiate a claim with respect to two curves and recovery. Check all five derivatives by hand.</p>
+      <span class="lesson-link">Under revision</span>
+    </div>
   </div>
 </section>
 
@@ -164,7 +185,7 @@
   <div class="coverage">
     <div><h3>Models, products and credit</h3>
       <dl><dt>Stochastic rates</dt><dd>Two-factor G2++ in the core library. The client-flow CVA example also includes a Ho–Lee lattice.</dd>
-      <dt>Product pricers</dt><dd>Zero-coupon and fixed-coupon bonds, fixed and floating legs, and interest-rate swaps under a single curve.</dd>
+      <dt>Product pricers</dt><dd>Bonds, fixed and floating legs, swaps, caps, floors and European options on zero-coupon bonds under a single curve.</dd>
       <dt>Credit inputs</dt><dd>Dated hazard rates or survival probabilities, piecewise-flat hazard curves and recovery.</dd></dl>
     </div>
     <div><h3>Exposure and valuation adjustments</h3>
@@ -192,7 +213,7 @@ JAX_ENABLE_X64=1 uv run python examples/unilateral_cva.py</code></pre>
       <summary>Run the notebooks locally</summary>
       <p>From the repository root, launch JupyterLab with widget support for the trade network.</p>
       <pre tabindex="0"><code>uv run --with jupyterlab --with ipywidgets jupyter lab</code></pre>
-      <p>If prompted for a kernel, use Python 3 from this session. Open <code>output/jupyter-notebook/tutorials/</code> and choose <code>01-trades-and-pricing.ipynb</code> to begin.</p>
+      <p>If prompted for a kernel, use Python 3 from this session. Open <code>output/jupyter-notebook/tutorials/</code> and start with <code>01-g2pp-rates-workflow.ipynb</code>, then open <code>02-trades-and-pricing.ipynb</code>.</p>
     </details>
   </div>
 </section>
