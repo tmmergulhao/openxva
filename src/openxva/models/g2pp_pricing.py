@@ -62,6 +62,22 @@ def g2pp_discount_factor(
     return jnp.exp(log_price)
 
 
+def _bond_log_variance(model: G2ppModel, horizon: Array, tenor: Array) -> Array:
+    """Conditional variance of log P(E,M) with horizon E-t and tenor M-E.
+
+    Changing to the expiry forward measure shifts only the factor means.
+    Contract the two bond loadings with the exact OU innovation covariance.
+    """
+    a, b = model.alpha1, model.alpha2
+    x = model.sigma1 * _b(a, tenor)
+    y = model.sigma2 * _b(b, tenor)
+    return (
+        x**2 * _b(2 * a, horizon)
+        + y**2 * _b(2 * b, horizon)
+        + 2 * model.rho * x * y * _b(a + b, horizon)
+    )
+
+
 def g2pp_short_rate(
     model: G2ppModel,
     initial_curve: DiscountCurve,

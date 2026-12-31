@@ -21,7 +21,6 @@ from openxva.network.margin import (
     _initial_margin,
     _payments,
 )
-from openxva.portfolio import RatesTrade
 from openxva.pricing import bond_mtm_paths, swap_mtm_paths
 from openxva.products import FixedCouponBond, InterestRateSwap, ZeroCouponBond
 from openxva.simulation import SimulationGrid, SimulationResult, build_simulation_grid
@@ -153,7 +152,8 @@ def network_risk(
     if set(credit) - {p.id for p in network.participants}:
         raise ValueError("credit terms reference an unregistered participant")
     booked = [t for t in network.trades if t.parties is not None]
-    if any(not isinstance(t.product, RatesTrade) for t in booked):
+    supported = (InterestRateSwap, FixedCouponBond, ZeroCouponBond)
+    if any(not isinstance(t.product, supported) for t in booked):
         raise TypeError("unsupported product in bilateral bookings")
     endpoints = {p.id for t in booked for p in t.parties}
     edges, resets = _event_schedule(

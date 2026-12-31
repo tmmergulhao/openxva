@@ -4,14 +4,26 @@ from typing import Protocol
 
 import jax
 import jax.numpy as jnp
+import numpy as np
 from jax import Array
 from jax.typing import ArrayLike
 
 from openxva.market.scenario_curves import ScenarioDiscountCurve
 from openxva.models.g2pp import G2ppModel
+from openxva.pricing.options import (
+    cap_floor_present_value,
+    zero_coupon_bond_option_present_value,
+)
 from openxva.pricing.rates import bond_present_value, swap_present_value
-from openxva.products import Fixings, FloatingLeg, InterestRateSwap
-from openxva.products.rates import FixedCouponBond, ZeroCouponBond
+from openxva.products import (
+    CapFloor,
+    FixedCouponBond,
+    Fixings,
+    FloatingLeg,
+    InterestRateSwap,
+    ZeroCouponBond,
+    ZeroCouponBondOption,
+)
 from openxva.simulation.grids import SimulationGrid
 from openxva.simulation.results import SimulationResult
 
@@ -31,9 +43,9 @@ def _simulation_arrays(
     grid_times = jnp.asarray(grid.times)
     if grid_times.shape != times.shape:
         raise ValueError("simulation result and grid times must have matching shapes")
-    if not isinstance(times, jax.core.Tracer) and not bool(
-        jnp.array_equal(times, grid_times)
-    ):
+    if not any(
+        isinstance(x, jax.core.Tracer) for x in (times, grid_times)
+    ) and not np.array_equal(times, grid_times):
         raise ValueError("simulation result times must equal grid times")
     return times, factors
 
@@ -41,7 +53,7 @@ def _simulation_arrays(
 def simulated_fixings(
     model: G2ppModel,
     initial_curve: DiscountCurve,
-    floating_leg: FloatingLeg,
+    floating_leg: FloatingLeg | CapFloor,
     result: SimulationResult,
     grid: SimulationGrid,
     fixing_indices: ArrayLike,
@@ -56,11 +68,11 @@ def simulated_fixings(
     indices = jnp.asarray(fixing_indices)
     n_coupons = floating_leg.fixing_times.size
     if indices.shape != (n_coupons,):
-        raise ValueError("fixing_indices must match the floating-leg coupon axis")
-    if not isinstance(indices, jax.core.Tracer) and bool(
-        jnp.any((indices < -1) | (indices >= times.size))
-    ):
-        raise ValueError("fixing_indices contain an out-of-range grid index")
+        raise ValueError("fixing_indices must match the coupon axis")
+    if not isinstance(indices, jax.core.Tracer):
+        host_indices = np.asarray(indices)
+        if np.any((host_indices < -1) | (host_indices >= times.size)):
+            raise ValueError("fixing_indices contain an out-of-range grid index")
 
     available = indices >= 0
     safe_indices = jnp.where(available, indices, 0)
@@ -144,3 +156,53 @@ def bond_mtm_paths(
         return jax.vmap(value_state)(valuation_times, states)
 
     return jax.vmap(value_path)(valuation_states)
+
+
+def zero_coupon_bond_option_mtm_paths(
+    option: ZeroCouponBondOption,
+    model: G2ppModel,
+    initial_curve: DiscountCurve,
+    result: SimulationResult,
+    grid: SimulationGrid,
+) -> Array:
+    """Signed cash-settled bond option values by path and valuation date."""
+    times, factors = _simulation_arrays(result, grid)
+    indices = grid.valuation_indices
+
+    def value_state(time: Array, state: Array) -> Array:
+        return zero_coupon_bond_option_present_value(
+            option, model, initial_curve, time, state
+        )
+
+    value_paths = jax.vmap(jax.vmap(value_state), in_axes=(None, 0))
+    return value_paths(times[indices], factors[:, indices, :])
+
+
+def cap_floor_mtm_paths(
+    option: CapFloor,
+    model: G2ppModel,
+    initial_curve: DiscountCurve,
+    result: SimulationResult,
+    grid: SimulationGrid,
+    fixing_indices: ArrayLike,
+) -> Array:
+    """Signed cap or floor values by path and date, including fixed unpaid coupons."""
+    times, factors = _simulation_arrays(result, grid)
+    indices = grid.valuation_indices
+    fixings = simulated_fixings(
+        model, initial_curve, option, result, grid, fixing_indices
+    )
+
+    def value_path(states: Array, rates: Array, available: Array) -> Array:
+        history = Fixings(rates, available)
+
+        def value_state(time: Array, state: Array) -> Array:
+            return cap_floor_present_value(
+                option, model, initial_curve, time, state, history
+            )
+
+        return jax.vmap(value_state)(times[indices], states)
+
+    return jax.vmap(value_path)(
+        factors[:, indices, :], fixings.rates, fixings.available
+    )

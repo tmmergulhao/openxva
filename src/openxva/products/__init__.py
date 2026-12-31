@@ -1,6 +1,7 @@
 """Immutable interest-rate contracts and coupon schedules."""
 
 from openxva.products.rates import (
+    CapFloor,
     FixedCouponBond,
     FixedLeg,
     Fixings,
@@ -8,9 +9,11 @@ from openxva.products.rates import (
     InterestRateSwap,
     Schedule,
     ZeroCouponBond,
+    ZeroCouponBondOption,
 )
 
 __all__ = [
+    "CapFloor",
     "FixedCouponBond",
     "FixedLeg",
     "Fixings",
@@ -18,4 +21,5 @@ __all__ = [
     "InterestRateSwap",
     "Schedule",
     "ZeroCouponBond",
+    "ZeroCouponBondOption",
 ]

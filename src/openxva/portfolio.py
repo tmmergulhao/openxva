@@ -4,9 +4,30 @@ from dataclasses import dataclass
 
 import jax
 
-from openxva.products import FixedCouponBond, InterestRateSwap, ZeroCouponBond
+from openxva.products import (
+    CapFloor,
+    FixedCouponBond,
+    InterestRateSwap,
+    ZeroCouponBond,
+    ZeroCouponBondOption,
+)
 
-RatesTrade = InterestRateSwap | ZeroCouponBond | FixedCouponBond
+RatesTrade = (
+    InterestRateSwap
+    | ZeroCouponBond
+    | FixedCouponBond
+    | CapFloor
+    | ZeroCouponBondOption
+)
+
+
+def _fixing_times(trade: RatesTrade) -> jax.Array | None:
+    """One fixing-index mapping per resetting trade, in portfolio order."""
+    if isinstance(trade, InterestRateSwap):
+        return trade.floating_leg.fixing_times
+    if isinstance(trade, CapFloor):
+        return trade.fixing_times
+    return None
 
 
 @jax.tree_util.register_dataclass
