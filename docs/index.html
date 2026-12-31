@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="assets/home.css">
 <header><a class="brand" href="#"><svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true"><path fill="#61e9ff" d="M0 0h7v5h5v6H6V6H0zm0 22v-6h6v-5h6v6H7v5z"/><path fill="#ff76b7" d="M26 0h-7v5h-5v6h6V6h6zm0 22v-6h-6v-5h-6v6h5v5z"/></svg>OpenXVA</a>
 <nav aria-label="Main">
+  <a href="exposure.html">Exposure Lab</a>
   <a href="#research">Research</a>
   <a href="#learn">Tutorials</a>
   <a href="#status">Project status</a>
@@ -104,6 +105,35 @@
       </table>
     </div>
     <a class="all-results" href="reference/aad.html#separate-cva-from-mva">Compare all three columns →</a>
+  </figure>
+</section>
+
+<section id="exposure-lab" class="featured" aria-labelledby="lab-title">
+  <div>
+    <small>Featured App <span class="beta">Beta</span></small>
+    <h2 id="lab-title"><a href="exposure.html">Exposure Lab <span>→</span></a></h2>
+    <p>Build a portfolio of USD swaps, swaptions, caps and floors. Lock a baseline, then add a trade or move the yield and credit curves to see how exposure and CVA change.</p>
+    <p class="engine-note">The beta runs in your browser using a <strong>JavaScript</strong> reimplementation of OpenXVA’s pricing functions. A future release will connect Exposure Lab directly to OpenXVA’s main <strong>JAX engine</strong>.</p>
+  </div>
+  <figure class="exposure-preview">
+    <figcaption>Expected exposure · Mixed maturities</figcaption>
+    <!-- Lab's Mixed maturities example, default inputs. Quarterly EE at 28 pixels per USD million. -->
+    <svg viewBox="-8 0 470 196" role="img" aria-label="In this example, netting reduces peak expected exposure from $4.98 million to $2.48 million. The curves coincide from year seven.">
+      <path stroke="var(--line)" d="M40 24H440 M40 52H440 M40 80H440 M40 108H440 M40 136H440 M40 164H440"/>
+      <g fill="var(--muted)" text-anchor="end">
+        <text x="32" y="29">$5m</text><text x="32" y="85">$3m</text><text x="32" y="141">$1m</text>
+      </g>
+      <g fill="var(--muted)" text-anchor="middle">
+        <text x="40" y="186">0</text><text x="120" y="186">2Y</text><text x="200" y="186">4Y</text>
+        <text x="280" y="186">6Y</text><text x="360" y="186">8Y</text><text x="440" y="186">10Y</text>
+      </g>
+      <g fill="none" stroke-width="2.5" stroke-linejoin="round">
+        <polyline stroke="var(--cyan)" points="40,164 50,160 60,155 70,150 80,145 90,141 100,136 110,132 120,127 130,124 140,120 150,117 160,115 170,112 180,111 190,107 200,107 210,103 220,104 230,101 240,100 250,97 260,99 270,96 280,97 290,95 300,98 310,94 320,97 330,95 340,106 350,104 360,116 370,114 380,125 390,124 400,137 410,137 420,150 430,150 440,164"/>
+        <polyline stroke="var(--pink)" stroke-dasharray="6 3" points="40,164 50,128 60,107 70,90 80,77 90,65 100,59 110,48 120,45 130,36 140,36 150,28 160,32 170,25 180,31 190,24 200,33 210,27 220,38 230,32 240,43 250,38 260,54 270,48 280,65 290,62 300,81 310,77 320,97 330,95 340,106 350,104 360,116 370,114 380,125 390,124 400,137 410,137 420,150 430,150 440,164"/>
+      </g>
+      <text x="148" y="70" fill="var(--pink)">Before netting</text>
+      <text x="175" y="134" fill="var(--cyan)">After netting</text>
+    </svg>
   </figure>
 </section>
 

@@ -54,8 +54,14 @@ section { padding-block: 42px; border-top: 1px solid var(--line) }
 .output dt { font: 13px system-ui, sans-serif }
 .output dd { font-size: clamp(16px,1.65vw,22px); letter-spacing: -.03em }
 .all-results { display: inline-block }
-.greeks { min-width: 0; margin: 0; padding: 16px; border: 1px solid var(--line); border-radius: 6px; background: #10182b }
-.greeks figcaption { display: inline-block; margin-right: 10px; font-weight: 650 }
+.featured figure { min-width: 0; margin: 0; padding: 16px; border: 1px solid var(--line); border-radius: 6px; background: #10182b }
+.featured figcaption { font-weight: 650 }
+.beta { margin-left: 8px; padding: 2px 7px; border: 1px solid #93547c; border-radius: 4px; color: var(--pink); background: #30223b }
+.engine-note { margin-top: 15px; padding-top: 15px; border-top: 1px solid #34445d }
+.engine-note strong { color: var(--ink) }
+.exposure-preview figcaption { text-wrap: balance }
+.exposure-preview svg { display: block; width: 100%; margin-top: 6px; font-size: 15px }
+.greeks figcaption { display: inline-block; margin-right: 10px }
 .greeks p { margin: 6px 0; font-size: 13px }
 .metric { display: inline-flex; gap: 3px; padding: 3px; background: #090f20; border-radius: 6px }
 .metric label { position: relative; padding: 5px 10px; border-radius: 4px; font-size: 13px; cursor: pointer }
@@ -83,7 +89,8 @@ section { padding-block: 42px; border-top: 1px solid var(--line) }
   .portfolio { font-size: 13px }
   .output { column-gap: 8px }
   .output dt { font-size: 12px }
-  .greeks { padding: 10px }
+  .featured figure { padding: 10px }
+  .exposure-preview svg { font-size: 17px }
   .gradient-tree th, .gradient-tree td { padding-inline: 2px }
   .gradient-tree td, .gradient-tree code, .gradient-tree samp { font-size: 11px }
   .gradient-tree { scrollbar-gutter: auto }

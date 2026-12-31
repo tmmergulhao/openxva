@@ -50,7 +50,7 @@ jobs:
         working-directory: docs
         run: |
           base=https://tmmergulhao.github.io/openxva
-          for file in index.html assets/* reference/*; do
+          for file in index.html exposure.html assets/* reference/*; do
             for attempt in {1..30}; do
               if curl --fail --silent --show-error --max-time 15 \
                   "$base/$file?rev=$GITHUB_SHA" | cmp -s - "$file"; then

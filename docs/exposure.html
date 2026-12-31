@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Exposure Lab · OpenXVA</title>
+    <link rel="icon" href="assets/openxva.svg" />
+    <link rel="stylesheet" href="assets/lab.css" />
+    <script type="module" src="assets/lab.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="index.html"
+          ><svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true">
+            <path fill="#61e9ff" d="M0 0h7v5h5v6H6V6H0zm0 22v-6h6v-5h6v6H7v5z" />
+            <path fill="#ff76b7" d="M26 0h-7v5h-5v6h6V6h6zm0 22v-6h-6v-5h-6v6h6v5z" /></svg
+          >OpenXVA</a
+        >
+        <h1>Exposure Lab</h1>
+        <span class="push status" id="status" role="status">Calculating…</span>
+        <button class="plain" id="help">Methodology</button>
+        <button id="reset">Reset all</button>
+        <button id="lock" class="primary">
+          <svg
+            viewBox="0 0 16 16"
+            width="15"
+            height="15"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+          >
+            <rect x="2.5" y="7" width="11" height="8" rx="1.5" />
+            <path d="M5 7V4a3 3 0 0 1 6 0v3" /></svg
+          ><span>Lock baseline</span>
+        </button>
+      </div>
+    </header>
+    <main class="wrap">
+      <noscript>Enable JavaScript to use Exposure Lab.</noscript>
+      <div id="error" role="alert" hidden></div>
+      <div id="comparison" hidden>
+        <div class="bar">
+          <strong>Baseline locked</strong>
+          <div id="changes"></div>
+          <button id="restore" class="push">Restore baseline</button><button id="unlock">Clear</button>
+        </div>
+      </div>
+      <div class="desk">
+        <div class="work">
+          <section id="portfolio">
+            <div class="bar title">
+              <h2>Portfolio</h2>
+              <span id="count" class="tag"></span>
+              <select id="example" class="push" aria-label="Example portfolio">
+                <option value="">Examples</option>
+                <option value="one">10Y payer</option>
+                <option value="hedge">Offsetting swaps</option>
+                <option value="forward">Forward start</option>
+                <option value="mixed">Mixed maturities</option>
+              </select>
+              <div class="bar new-trade">
+                <select id="product" aria-label="Product to add">
+                  <option value="swap">Swap</option>
+                  <option value="payer">Swaption</option>
+                  <option value="cap">Cap</option>
+                  <option value="floor">Floor</option>
+                </select>
+                <button id="add" class="accent">＋ Add trade</button>
+              </div>
+            </div>
+            <div class="scroll">
+              <table class="trades">
+                <thead>
+                  <tr>
+                    <th>Trade</th>
+                    <th>Position</th>
+                    <th>USD m</th>
+                    <th id="startHeading">Start · y</th>
+                    <th>Tenor · y</th>
+                    <th>Rate / strike · %</th>
+                    <th>Set</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="book"></tbody>
+              </table>
+            </div>
+            <div class="bar foot">
+              <span id="summary"></span
+              ><button class="plain push" id="offset">Add offsetting trade</button>
+            </div>
+          </section>
+          <section class="profile">
+            <div class="bar title">
+              <h2>Exposure profile</h2>
+              <select id="scope" class="push" aria-label="Exposure scope"></select>
+              <select id="units" aria-label="Exposure units">
+                <option value="usd">USD</option>
+                <option value="percent">% gross notional</option>
+              </select>
+            </div>
+            <div class="bar toolbar">
+              <div id="tabs" class="segments" aria-label="Profile"></div>
+              <label class="push"><input type="checkbox" id="netting" checked /> Show netting</label>
+              <label title="Pointwise 95% intervals for Monte Carlo sampling error"
+                ><input type="checkbox" id="bands" /> 95% MC bands</label
+              >
+              <label id="diffLabel" hidden><input type="checkbox" id="diff" /> Difference</label>
+            </div>
+            <div id="plot" class="chart"></div>
+            <div id="legend" class="bar legend"></div>
+            <div id="net" class="bar net"></div>
+          </section>
+        </div>
+        <section class="risk">
+          <div class="bar title">
+            <h2>Risk metrics</h2>
+            <span class="push tag">USD</span>
+          </div>
+          <div id="headline"></div>
+          <div class="scroll"><table id="metrics"></table></div>
+          <details id="buckets">
+            <summary>Sensitivity by tenor</summary>
+            <div id="bucketChart"></div>
+          </details>
+        </section>
+      </div>
+      <div class="markets">
+        <section id="zeros" class="market"></section>
+        <section id="spreads" class="market"></section>
+      </div>
+      <section class="settings">
+        <div class="bar">
+          <h2>G2++ model</h2>
+          <div class="segments" id="presets"></div>
+          <span id="params" class="push"></span>
+        </div>
+        <div id="settings"></div>
+      </section>
+      <footer class="bar">
+        <span>Synthetic USD market · Uncollateralised rates · Independent default</span>
+        <a class="push" href="reference/aad.html">Explore the JAX tutorial ↗</a>
+      </footer>
+    </main>
+    <dialog id="method">
+      <form method="dialog" class="bar">
+        <h2>Methodology</h2>
+        <button class="push">Close</button>
+      </form>
+      <p>
+        This research example uses synthetic USD inputs. Everything runs in this tab. Reloading clears
+        both scenarios.
+      </p>
+      <h3>Trades and netting</h3>
+      <p>
+        Positive notionals are in USD millions. Pay means pay fixed. Swaps reset and settle semiannually,
+        with a single curve, no calendars or lags. Values are after payments and resets. Par sets the
+        coupon once. Market edits leave contractual coupons unchanged.
+      </p>
+      <p>
+        Within each set, sum signed values before taking the positive part. Add positive exposures across
+        sets. Unnetted exposure treats each trade separately. Savings equal standalone CVA summed across
+        trades less netted CVA. Incremental CVA compares the displayed book with and without the selected
+        swap.
+      </p>
+      <h3>Options</h3>
+      <p>
+        Buy or sell a European payer or receiver swaption. Start is its expiry, tenor is the length of
+        the underlying swap. In-the-money options exercise into that swap. Before expiry, G2++ integrates
+        the exercise payoff under the expiry forward measure with six-point Gaussian quadrature in one
+        factor and analytical conditioning in the other.
+      </p>
+      <p>
+        Caps and floors are strips of semiannual options on simple rates. Each coupon fixes at the start
+        of its period and pays at the end. G2++ bond options price future fixings. The rate field is the
+        strike. Par sets it to the underlying swap rate. Premiums are assumed settled, so clean PV shows
+        the remaining option or swap value.
+      </p>
+      <h3>Exposure and default</h3>
+      <p>
+        EE and ENE are mean positive and negative magnitudes. PFE is the selected quantile of total
+        positive exposure on each date. Running EPE integrates linearly interpolated EE from today. A
+        fixed averaging horizon includes zeros after maturity. Lifetime uses each scenario’s final
+        maturity.
+      </p>
+      <p>
+        CVA is a positive cost. Multiply pathwise discounted positive exposure at each quarterly midpoint
+        by loss given default and the interval default probability. Default is independent of rates. The
+        reported ± values are one Monte Carlo standard error. Changes use paired paths.
+      </p>
+      <p>
+        95% MC bands show approximate pointwise sampling uncertainty, distinct from the range of
+        individual exposures. Means use ±1.96 standard errors. Running EPE averages each path through
+        time before measuring uncertainty. PFE uses 199 bootstrap resamples of whole paths. Difference
+        bands pair the same paths across scenarios. These intervals exclude model and discretisation
+        error.
+      </p>
+      <h3>Market and risk</h3>
+      <p>
+        Drag nodes vertically or edit quotes below each curve. Zero rates are continuously compounded
+        with log-linear discount interpolation. Approximate spreads imply cumulative hazard s(T)T / (1 −
+        R). This must be nondecreasing. Recovery edits hold spreads fixed. There is no CDS calibration.
+      </p>
+      <p>
+        PV01, CVA IR01 and approximate CS01 are signed changes per upward basis point of zero rates or
+        spreads. Recovery risk is per percentage point. The bump controls set the finite difference step.
+        Risk bumps preserve today’s first fixing. A new market scenario resets spot fixings. Invalid
+        shocks show a dash.
+      </p>
+      <p>
+        G2++ uses exact joint Gaussian transitions every ⅛ year and trapezoidal integration of centred
+        factors. Model presets scale both volatilities. Lock freezes economic inputs. Display settings,
+        bump conventions, seed and path count apply equally to both scenarios. Profile percentages use
+        each scenario’s own gross notional.
+      </p>
+    </dialog>
+  </body>
+</html>
